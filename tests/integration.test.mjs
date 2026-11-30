@@ -1785,7 +1785,7 @@ test("browser: client approves its own delivery without general write access", a
     await page
       .getByRole("button", { name: "Aprovar entrega", exact: false })
       .click();
-    await page.locator(".approval-card").waitFor({ state: "hidden" });
+    await page.getByText("SUA APROVAÇÃO", { exact: true }).waitFor({ state: "hidden" });
     const record = (
       await request("/records/projects", { cookie: adminCookie })
     ).body.records.find((r) => r.id === created.body.id);
