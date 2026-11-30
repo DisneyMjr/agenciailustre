@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
 
 type ArtFile = { id: string; name: string; mime: string };
+type ArtComment = { id: string; author_role: string; message: string; created_at: string };
 type Version = {
   id: string; number: number; created_at: string; note: string;
   decision: "approve" | "changes" | null; comment: string | null;
-  files: ArtFile[]; mail: string | null;
+  files: ArtFile[]; mail: string | null; comments: ArtComment[];
 };
 type Art = { title: string; linked: boolean; mailConfigured: boolean; versions: Version[] };
 const maxFileBytes = 1_500_000;
@@ -36,6 +37,7 @@ export function ProjectArt({ id, staff, onChange }: { id: string; staff: boolean
   const [files, setFiles] = useState<File[]>([]);
   const [note, setNote] = useState("");
   const [comment, setComment] = useState("");
+  const [replies, setReplies] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -53,12 +55,16 @@ export function ProjectArt({ id, staff, onChange }: { id: string; staff: boolean
   }, [open, url]);
 
   const latest = data?.versions[0];
-  async function act(decision?: "approve" | "changes") {
+  async function act(decision?: "approve" | "changes", replyTo?: string) {
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      if (decision && latest) {
+      if (replyTo) {
+        await request(url + "/" + replyTo + "/comments", { message: replies[replyTo] });
+        setReplies((current) => ({ ...current, [replyTo]: "" }));
+        setNotice("Comentário enviado.");
+      } else if (decision && latest) {
         await request(url + "/" + latest.id + "/decision", { decision, comment });
         setComment("");
         setNotice(decision === "approve" ? "Arte aprovada." : "Pedido de ajustes registrado.");
@@ -137,6 +143,23 @@ export function ProjectArt({ id, staff, onChange }: { id: string; staff: boolean
             </li>;
           })}</ul>
           {version.comment && <p>Comentário do cliente: {version.comment}</p>}
+          <h4>Comentários</h4>
+          {version.comments.length > 0 && <ul>{version.comments.map((entry) =>
+            <li key={entry.id}>
+              <strong>{entry.author_role === "client" ? "Cliente" : "Agência"}</strong>
+              <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{entry.message}</p>
+            </li>
+          )}</ul>}
+          <div>
+            <label>Comentar na versão {version.number}
+              <textarea maxLength={2000} value={replies[version.id] ?? ""}
+                onChange={(event) => setReplies({ ...replies, [version.id]: event.target.value })} />
+            </label>
+            <button type="button" className="button outline" disabled={busy || !replies[version.id]?.trim()}
+              onClick={() => void act(undefined, version.id)}>
+              Enviar comentário
+            </button>
+          </div>
           {staff && <p>{version.mail ? version.mail.split(",").map((state) =>
             state === "sent" ? "Aceito pelo serviço de e-mail" : state === "failed" ? "Falha de envio" : "E-mail pendente"
           ).join(" · ") : "Nenhum acesso de cliente recebeu aviso"}</p>}

@@ -267,6 +267,63 @@ test("admin can create scoped client and team accounts", async () => {
   }
 });
 
+test("artwork keeps private version history, conversations and client decisions", async () => {
+  const created = await request("/records/projects", {
+    method: "POST", cookie: adminCookie,
+    data: { name: "Artes do teste", status: "Planejamento", client_id: clientA },
+  });
+  assert.equal(created.status, 201);
+  const path = "/projects/" + created.body.id + "/art";
+  const post = (suffix, data, cookie = adminCookie) =>
+    request(path + suffix, { method: "POST", data, cookie });
+  const content = await documentFixture("Arte do teste");
+  const publish = async (previous) => {
+    const uploaded = await post("/upload", { name: "arte.pdf", content });
+    assert.equal(uploaded.status, 201);
+    const result = await post("", { previous, uploads: [uploaded.body.id], note: "Confira a arte." });
+    assert.equal(result.status, 201);
+    assert.equal(result.body.recipients, 1);
+    return uploaded.body.id;
+  };
+  const get = (cookie = clientCookie) => request(path, { cookie });
+  const file = await publish(0);
+  assert.equal((await request(path)).status, 401);
+  const download = await fetch(base + "/api" + path + "/files/" + file, {
+    headers: { Cookie: clientCookie },
+  });
+  assert.equal(download.status, 200);
+  assert.equal(Buffer.from(await download.arrayBuffer()).toString("base64"), content);
+  const first = (await get()).body.versions[0];
+  assert.equal(first.number, 1);
+  const comments = "/" + first.id + "/comments";
+  assert.equal((await post(comments, { message: "  " }, clientCookie)).status, 400);
+  assert.equal((await post(comments, { message: "Podemos mudar o texto?" }, clientCookie)).status, 201);
+  assert.equal((await post(comments, { message: "Vamos ajustar o texto." })).status, 201);
+  assert.equal((await post("/" + first.id + "/decision", { decision: "changes", comment: "Mudar o texto." }, clientCookie)).status, 200);
+  const reviewed = (await get(adminCookie)).body.versions[0];
+  assert.deepEqual(reviewed.comments.map((entry) => entry.message).sort(),
+    ["Podemos mudar o texto?", "Vamos ajustar o texto."]);
+  assert.equal(reviewed.mail.split(",").length, 4);
+  await publish(1);
+  assert.equal((await post("/" + first.id + "/decision", { decision: "approve" }, clientCookie)).status, 409);
+  const [second, historical] = (await get()).body.versions;
+  assert.equal(second.number, 2);
+  assert.equal(historical.decision, "changes");
+  assert.equal(historical.comments.length, 2);
+  assert.equal((await post("/" + second.id + "/decision", { decision: "approve" }, clientCookie)).status, 200);
+  assert.equal((await get()).body.versions[0].decision, "approve");
+
+  const other = await request("/records/projects", {
+    method: "POST", cookie: adminCookie,
+    data: { name: "Projeto privado de artes", status: "Planejamento", client_id: clientB },
+  });
+  assert.equal(other.status, 201);
+  assert.equal((await request("/projects/" + other.body.id + "/art", { cookie: clientCookie })).status, 404);
+  for (const id of [created.body.id, other.body.id]) {
+    assert.equal((await request("/records/projects/" + id, { method: "DELETE", cookie: adminCookie })).status, 200);
+  }
+});
+
 async function documentFixture(title = "Proposta de teste") {
   const { PDFDocument, StandardFonts } = await import("pdf-lib");
   const pdf = await PDFDocument.create();

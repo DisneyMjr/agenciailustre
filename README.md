@@ -154,11 +154,13 @@ Em **Projetos → Artes para aprovação**, selecione um projeto vinculado a um 
 
 O cliente vinculado entra no portal e pode aprovar a versão atual ou pedir ajustes com um comentário. O pedido volta o projeto para **Em andamento** e a aprovação marca **Concluído**. Projetos sem artes continuam com o fluxo de aprovação anterior. Os arquivos ficam privados no D1 e integram o backup do banco.
 
+A equipe e o cliente podem conversar em cada versão, inclusive depois de uma decisão. Comentários da agência avisam as contas ativas do cliente. Comentários, aprovações e pedidos de ajuste do cliente avisam a pessoa da agência que enviou a versão.
+
 ### Avisos por e-mail
 
 - Use o plano gratuito do Resend e verifique um domínio remetente que a agência já controla. Configure `RESEND_API_KEY` como segredo do Worker e `PROJECT_MAIL_FROM` como variável com o remetente verificado. O domínio de envio é independente do endereço do portal.
 - O portal registra avisos para as contas ativas do cliente vinculado. O e-mail contém um link para o projeto e requer login. O painel da equipe mostra o estado de cada aviso. Falhas temporárias entram em nova tentativa a cada cinco minutos, com até cinco tentativas.
-- Aplique a migração `0007_project_art.sql` ao D1 existente antes do deploy. O plano Workers Free e o banco existente são suficientes para a aplicação. O serviço de e-mail respeita as cotas do plano gratuito.
+- Aplique as migrações pendentes ao D1 existente antes do deploy. A migração `0009_project_art_comments.sql` acrescenta o histórico da conversa e a fila de avisos sem regravar versões anteriores. O plano Workers Free e o banco existente são suficientes para a aplicação. O serviço de e-mail respeita as cotas do plano gratuito.
 
 
 ## Cópia dos arquivos do site no R2
