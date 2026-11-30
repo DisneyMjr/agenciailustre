@@ -2013,6 +2013,8 @@ test("browser: administrator uploads a portfolio image and publishes it on the w
       exact: true,
     });
     await image.waitFor();
+    await image.scrollIntoViewIfNeeded();
+    await image.evaluate((node) => node.decode());
     assert.ok(
       await image.evaluate((node) => node.complete && node.naturalWidth > 0),
     );
