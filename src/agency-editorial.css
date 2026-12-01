@@ -1,0 +1,310 @@
+/* Public homepage. The portal uses the existing system styles. */
+.agency-site.il-editorial {
+  --editorial-ink: #241b31;
+  --editorial-light: #eee9f3;
+  --editorial-paper: #f4f0f7;
+  --editorial-accent: #5b2da8;
+  --editorial-line: #d8d0e0;
+  --editorial-gutter: clamp(20px, 5vw, 84px);
+  --editorial-header: 80px;
+  background: var(--editorial-paper);
+  color: var(--editorial-ink);
+}
+
+.il-editorial .il-editorial-wrap,
+.il-editorial .il-container,
+.il-editorial .wrap:not(.site-header) {
+  width: min(1320px, calc(100% - 2 * var(--editorial-gutter)));
+  margin-inline: auto;
+}
+
+.agency-site.il-editorial .site-header {
+  height: var(--editorial-header);
+  padding-inline: max(var(--editorial-gutter), calc((100% - 1320px) / 2));
+  background: var(--editorial-light);
+  color: var(--editorial-ink);
+  box-shadow: none;
+  backdrop-filter: none;
+  border-bottom: 1px solid var(--editorial-line);
+}
+
+.il-editorial .site-header nav > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.agency-site.il-editorial .site-header .portal-link {
+  border: 1px solid #a99ab7;
+  color: var(--editorial-ink);
+  background: transparent;
+}
+
+.il-editorial-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: calc(100svh - var(--editorial-header));
+  background: var(--editorial-light);
+}
+
+.il-editorial-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #d8d0e0;
+}
+
+.il-editorial-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 64% 34%;
+}
+
+.il-editorial-hero .il-editorial-wrap {
+  padding-block: clamp(28px, 6vh, 78px);
+}
+
+.il-editorial-intro {
+  width: min(100%, 575px);
+  padding: clamp(24px, 3.8vw, 58px);
+  background: var(--editorial-light);
+}
+
+.il-editorial-label {
+  margin-bottom: 15px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--editorial-accent);
+}
+
+.il-editorial-intro h1 {
+  max-width: 12ch;
+  font-size: clamp(48px, 5.5vw, 83px);
+  line-height: .99;
+  letter-spacing: -.075em;
+  text-wrap: initial;
+}
+
+.il-editorial-intro h1 em {
+  color: var(--editorial-accent);
+  font: inherit;
+}
+
+.il-editorial-intro > p:not(.il-editorial-label) {
+  max-width: 40ch;
+  margin-top: 25px;
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.il-editorial-actions {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 27px;
+}
+
+.agency-site.il-editorial .il-editorial-actions .il-button {
+  min-height: 52px;
+  color: white;
+  background: var(--editorial-accent);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  box-shadow: none;
+  justify-content: space-between;
+}
+
+.il-editorial-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 650;
+  color: var(--editorial-accent);
+  text-underline-offset: 4px;
+}
+
+.il-editorial :is(.il-editorial-about, .il-editorial-services, .il-editorial-process, .il-portfolio) {
+  padding-block: clamp(64px, 9vw, 140px);
+}
+
+.il-editorial .il-portfolio {
+  color: var(--editorial-ink);
+  box-shadow: 0 0 0 100vmax var(--editorial-paper);
+  clip-path: inset(0 -100vmax);
+}
+
+.il-editorial .il-portfolio .il-work-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.il-editorial .il-portfolio .il-section-title {
+  margin-bottom: 38px;
+}
+
+.il-editorial-services {
+  background: var(--editorial-light);
+}
+
+.il-editorial-services > .il-editorial-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: clamp(30px, 6vw, 90px);
+}
+
+.il-editorial-service-list {
+  border-top: 1px solid var(--editorial-line);
+}
+
+.il-editorial-service-list details {
+  border-bottom: 1px solid var(--editorial-line);
+}
+
+.il-editorial-service-list summary {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 18px;
+  align-items: center;
+  min-height: 80px;
+  padding-block: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.il-editorial-service-list summary::-webkit-details-marker { display: none; }
+.il-editorial-service-list summary svg { color: var(--editorial-accent); }
+.il-editorial-service-list details[open] summary svg:last-child { transform: rotate(45deg); }
+.il-editorial-service-list details > p { max-width: 55ch; }
+.il-editorial-service-list details > a { margin-bottom: 12px; }
+
+.il-editorial-about {
+  background: #372a46;
+  color: #f8f5fb;
+}
+
+.il-editorial-about > .il-editorial-wrap {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr auto;
+  gap: clamp(24px, 4vw, 64px);
+  align-items: center;
+}
+
+.il-editorial-about .il-editorial-label,
+.il-editorial-signature {
+  color: var(--il-purple);
+}
+
+.il-editorial-about .il-editorial-wrap > p { max-width: 42ch; font-size: 18px; }
+.il-editorial-process { border-bottom: 1px solid var(--editorial-line); }
+
+.il-editorial-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 48px 0 0;
+  padding-left: 0;
+  list-style: none;
+  counter-reset: ilustre-step;
+  gap: 24px;
+}
+
+.il-editorial-steps li {
+  border-top: 1px solid var(--editorial-line);
+  counter-increment: ilustre-step;
+  padding-top: 19px;
+}
+
+.il-editorial-steps li::before {
+  content: counter(ilustre-step, decimal-leading-zero);
+  color: var(--editorial-accent);
+  display: block;
+  font-size: 13px;
+  margin-bottom: 24px;
+}
+
+.il-editorial-steps p { margin-top: 12px; }
+.agency-site.il-editorial .contact { color: #f8f5fb; }
+.il-editorial main { background: #16131d; }
+.il-editorial :is(.il-portfolio, .il-editorial-process) { background: var(--editorial-paper); color: var(--editorial-ink); }
+
+@media (hover: hover) {
+  .il-editorial .il-editorial-actions .il-button:hover { transform: translateY(-2px); }
+  .il-editorial-service-list summary:hover h3 { color: var(--editorial-accent); }
+}
+
+.il-editorial .il-editorial-actions .il-button:active { transform: translateY(1px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .il-editorial-hero[data-enter] .il-editorial-intro {
+    animation: ilustre-entrance 620ms cubic-bezier(.2, .7, .3, 1) both;
+  }
+
+  .il-editorial-photo[data-moment] img {
+    animation: ilustre-photo 1400ms ease-out both;
+  }
+}
+
+@keyframes ilustre-entrance {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ilustre-photo {
+  from { opacity: .5; transform: scale(1.025); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 900px) {
+  .agency-site.il-editorial .site-header { height: var(--editorial-header); }
+  .agency-site.il-editorial .site-header nav.open {
+    top: var(--editorial-header);
+    max-height: calc(100svh - var(--editorial-header));
+    overflow-y: auto;
+    background: var(--editorial-light);
+    color: var(--editorial-ink);
+  }
+
+  .agency-site.il-editorial .site-header nav.open a { color: var(--editorial-ink); }
+  .il-editorial-hero { display: block; }
+  .il-editorial-photo { position: relative; z-index: auto; height: clamp(195px, 41svh, 420px); }
+  .il-editorial-photo img { object-position: 66% 30%; }
+  .il-editorial-intro { width: auto; padding: 0; }
+  .il-editorial-intro h1 { max-width: 15ch; }
+  .il-editorial-about > .il-editorial-wrap { grid-template-columns: 1fr 1fr; }
+  .il-editorial-signature { display: none; }
+}
+
+@media (max-width: 600px) {
+  .agency-site.il-editorial { --editorial-header: 68px; }
+  .il-editorial-hero .il-editorial-wrap { padding-block: 25px 32px; }
+  .il-editorial-intro h1 { font-size: clamp(39px, 11vw, 63px); }
+  .il-editorial-intro > p:not(.il-editorial-label) { margin-top: 18px; font-size: 16px; }
+  .il-editorial-actions { margin-top: 20px; }
+  .il-editorial-actions .il-button { width: 100%; }
+  .il-editorial :is(.il-editorial-about, .il-editorial-services) > .il-editorial-wrap,
+  .il-editorial .il-portfolio .il-work-grid { grid-template-columns: 1fr; }
+  .il-editorial-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Published work uses the light page surface, including API states. */
+.il-editorial .il-portfolio .il-work-card,
+.il-editorial .il-portfolio .il-empty-work {
+  background: #eee9f3;
+  color: var(--editorial-ink);
+  border-color: var(--editorial-line);
+  box-shadow: none;
+}
+
+.il-editorial .il-portfolio :is(.il-work-copy p, .il-work-copy > span, .il-work-copy a, .il-empty-work p, .il-empty-work a, .il-load) {
+  color: var(--editorial-ink);
+}
+
+.il-editorial .il-portfolio :is(.il-empty-work .il-outline, .il-load) {
+  background: var(--editorial-paper);
+  border-color: #a99ab7;
+}

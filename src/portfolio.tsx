@@ -74,19 +74,7 @@ export function PortfolioGallery({ request }: { request: Request }) {
   return (
     <section className="il-portfolio il-container" id="trabalhos">
       <div className="il-section-title">
-        <div>
-          <p className="il-kicker">03 / IDEIAS QUE GANHAM FORMA</p>
-          <h2>
-            O próximo trabalho
-            <br />
-            pode ser <em>o seu.</em>
-          </h2>
-        </div>
-        <p>
-          Conheça os projetos publicados pela Ilustre.
-          <br />
-          Cada marca tem uma história para contar.
-        </p>
+        <h2>Trabalhos da Ilustre</h2>
       </div>
       {error ? (
         <p role="status" className="il-empty-work">
@@ -143,7 +131,7 @@ export function PortfolioGallery({ request }: { request: Request }) {
             <h3>
               {loading
                 ? "Preparando nossa seleção…"
-                : "Toda marca tem um próximo capítulo."}
+                : "Novos trabalhos em breve"}
             </h3>
             <p>
               {loading
@@ -152,7 +140,7 @@ export function PortfolioGallery({ request }: { request: Request }) {
             </p>
           </div>
           <a className="il-button il-outline" href="#contato">
-            Vamos criar? <ArrowUpRight size={17} />
+            Conversar sobre meu projeto <ArrowUpRight size={17} />
           </a>
         </div>
       )}

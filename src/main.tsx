@@ -1,12 +1,10 @@
 import { ProjectArt } from "./project-art";
 import { Meetings, Editorial, PublicBooking } from "./planning";
-import { useAgencyMotion } from "./agency-motion";
 import {
   AgencyHero,
   AgencyAbout,
   AgencyServices,
   AgencyProcess,
-  AgencyCTA,
   whatsapp,
 } from "./agency-sections";
 import { PortfolioGallery, PortfolioManager } from "./portfolio";
@@ -209,7 +207,6 @@ function App() {
   return portal ? <Portal /> : <Website />;
 }
 function Website() {
-  useAgencyMotion();
   const [menu, setMenu] = useState(false);
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -236,13 +233,13 @@ function Website() {
     }
   }
   return (
-    <div className="agency-site">
+    <div className="agency-site il-editorial">
       <a className="skip" href="#conteudo">
         Pular para o conteúdo
       </a>
       <header className="site-header wrap">
         <Brand />
-        <nav className={menu ? "open" : ""} aria-label="Principal">
+        <nav id="il-main-navigation" className={menu ? "open" : ""} aria-label="Principal">
           <a href="#sobre" onClick={() => setMenu(false)}>
             A agência
           </a>
@@ -266,6 +263,7 @@ function Website() {
           className="menu-button icon-button"
           aria-label={menu ? "Fechar menu" : "Abrir menu"}
           aria-expanded={menu}
+          aria-controls="il-main-navigation"
           onClick={() => setMenu(!menu)}
         >
           {menu ? <X /> : <Menu />}
@@ -273,22 +271,9 @@ function Website() {
       </header>
       <main id="conteudo">
         <AgencyHero />
-        <div className="il-ribbon" aria-hidden="true">
-          <span>ESTRATÉGIA</span>
-          <IlustreMark />
-          <span>CRIATIVIDADE</span>
-          <IlustreMark />
-          <span>PUBLICIDADE</span>
-          <IlustreMark />
-          <span>CONEXÃO</span>
-          <IlustreMark />
-          <span>ILUSTRE</span>
-          <IlustreMark />
-        </div>
-        <AgencyAbout />
-        <AgencyServices />
         <PortfolioGallery request={api} />
-        <AgencyCTA />
+        <AgencyServices />
+        <AgencyAbout />
         <AgencyProcess />
         <PublicBooking />
         <section className="portal-promo">
@@ -350,15 +335,11 @@ function Website() {
         </section>
         <section className="contact wrap section" id="contato">
           <div>
-            <p className="eyebrow">06 / VAMOS CONVERSAR</p>
             <h2>
-              O próximo capítulo
-              <br />
-              pode começar <em>aqui.</em>
+              Conte sobre <em>seu projeto.</em>
             </h2>
             <p>
-              Conte um pouco sobre sua marca e o que você quer construir. Vamos
-              conhecer o seu momento.
+              Diga o que sua empresa precisa e a gente responde pelo e-mail que você informar.
             </p>
             <a
               className="il-contact-whatsapp"
@@ -368,7 +349,7 @@ function Website() {
             >
               <Send size={19} />
               <span>
-                Prefere uma conversa?<strong>(37) 99912-9477</strong>
+                <strong>Conversar pelo WhatsApp</strong>
               </span>
               <ArrowUpRight size={21} />
             </a>
@@ -475,7 +456,7 @@ function Website() {
         aria-label="Conversar com a Ilustre pelo WhatsApp"
       >
         <Send size={20} />
-        <span>Vamos conversar</span>
+        <span>WhatsApp</span>
       </a>
       {privacy && (
         <div className="modal-backdrop">
@@ -2140,6 +2121,7 @@ function IntegrationView() {
 import "./system.css";
 import "./appearance.css";
 import "./agency.css";
+import "./agency-editorial.css";
 
 function MauticSync({ entry }: { entry: Entry }) {
   const [ready, setReady] = useState(false),
