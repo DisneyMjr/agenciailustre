@@ -1976,12 +1976,17 @@
   box-shadow: var(--glass-light-edge), var(--glass-raised);
 }
 
-:is(.button, .icon-button, .il-button, .portal-link, .il-floating-contact,
+:is(.button, .button.dark, .icon-button, .il-button, .portal-link, .il-floating-contact,
     .il-hero-link > span, .il-work-copy a, .il-service-detail > a,
     .view-controls button, .start-actions button, .il-focus-card button,
     .sidebar nav button, .sidebar-bottom > button, .calendar-event) {
   --glass-control-shine: linear-gradient(160deg, #ffffff45, #ffffff00 57%, #9b6bc222);
   --glass-control-edge: inset 0 1px 0 #ffffff68, inset 0 -1px 0 #6c478429;
+  background-image: var(--glass-control-shine);
+  box-shadow: var(--glass-control-edge);
+}
+
+.agency-site .contact-form .button {
   background-image: var(--glass-control-shine);
   box-shadow: var(--glass-control-edge);
 }
