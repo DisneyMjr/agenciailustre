@@ -1903,3 +1903,158 @@
     transform: none;
   }
 }
+
+/* Liquid Glass surfaces share the existing Ilustre palette. Keep fog on
+   overlays and menus, and use painted reflections on repeated cards. */
+:root {
+  --glass-light: #faf7fd;
+  --glass-dark: #261b33;
+  --glass-light-shine: radial-gradient(ellipse at 12% 0%, #fff 0%, #ffffff00 61%),
+    linear-gradient(155deg, #ffffff45, #bc9be51f 70%, #e8d5ff35);
+  --glass-dark-shine: radial-gradient(ellipse at 12% 0%, #c99aff33 0%, #c99aff00 63%),
+    linear-gradient(145deg, #ffffff13, #ffffff00 56%, #9b62db24);
+  --glass-light-edge: inset 0 1px 0 #fff, inset 0 -1px 0 #72579129;
+  --glass-dark-edge: inset 0 1px 0 #ffffff48, inset 0 -1px 0 #d4aaff30;
+  --glass-depth: 0 8px 24px #22142e18;
+  --glass-raised: 0 18px 55px #130c2b40;
+}
+
+:is(.dashboard, .login-layout > section) {
+  background-image:
+    radial-gradient(ellipse at 95% 0%, #e9d9fa 0%, transparent 53%),
+    radial-gradient(ellipse at 0% 100%, #eae4f3 0%, transparent 52%);
+}
+
+:is(.panel, .metric, .finance-stat, .getting-started, .planning-panel,
+    .planning-calendar, .work-calendar, .work-card, .kanban-column,
+    .portfolio-admin-grid > article, .document-disclosure, .document-summary,
+    .search, .view-controls, .login-box, .dashboard-header, .sidebar, .modal,
+    .agency-site .portal-illustration) {
+  background-image: var(--glass-light-shine);
+  box-shadow: var(--glass-light-edge), var(--glass-depth);
+}
+
+:is(.login-box, .dashboard-header, .sidebar, .modal) {
+  --glass-solid: var(--glass-light);
+  --glass-translucent: #faf7fdea;
+  background-color: var(--glass-solid);
+}
+
+.login-box {
+  border-radius: 24px;
+  --glass-login-padding: clamp(16px, 4vw, 36px);
+  max-width: calc(360px + 2 * var(--glass-login-padding));
+  padding: clamp(24px, 4vw, 40px) var(--glass-login-padding);
+}
+
+:is(.workspace-welcome, .approval-note, .document-preview) {
+  box-shadow: var(--glass-light-edge), var(--glass-depth);
+}
+
+.agency-site :is(.site-header, .il-focus-card, .il-service-card, .il-work-card,
+    .il-empty-work, .il-process-grid article, .contact-form, .success-block,
+    .il-contact-whatsapp, .il-booking .planning-form, .il-booking .planning-empty) {
+  background-image: var(--glass-dark-shine);
+  box-shadow: var(--glass-dark-edge), var(--glass-depth);
+}
+
+.agency-site :is(.il-work-card, .il-process-grid article, .il-booking .planning-form) {
+  border-radius: 16px;
+}
+
+.agency-site :is(.il-process-grid article, .il-booking .planning-form) {
+  padding-inline: clamp(12px, 2vw, 24px);
+}
+
+.agency-site :is(.site-header, .il-focus-card) {
+  --glass-solid: var(--glass-dark);
+  --glass-translucent: #261b33d9;
+  background-color: var(--glass-solid);
+}
+
+.modal {
+  box-shadow: var(--glass-light-edge), var(--glass-raised);
+}
+
+:is(.button, .icon-button, .il-button, .portal-link, .il-floating-contact,
+    .il-hero-link > span, .il-work-copy a, .il-service-detail > a,
+    .view-controls button, .start-actions button, .il-focus-card button,
+    .sidebar nav button, .sidebar-bottom > button, .calendar-event) {
+  --glass-control-shine: linear-gradient(160deg, #ffffff45, #ffffff00 57%, #9b6bc222);
+  --glass-control-edge: inset 0 1px 0 #ffffff68, inset 0 -1px 0 #6c478429;
+  background-image: var(--glass-control-shine);
+  box-shadow: var(--glass-control-edge);
+}
+
+:is(.button.dark, .il-dark, .il-outline, .agency-site .portal-link,
+    .agency-site .menu-button, .il-focus-card button, .il-hero-link > span) {
+  --glass-control-shine: linear-gradient(160deg, #d9b3ff31, #ffffff00 56%, #b27ce92b);
+  --glass-control-edge: inset 0 1px 0 #ffffff44, inset 0 -1px 0 #d3a9ff33;
+}
+
+:is(.view-controls button[aria-pressed="true"], .il-focus-card button[aria-pressed="true"],
+    .sidebar nav button.active) {
+  box-shadow: var(--glass-control-edge), inset 0 0 0 1px #a271cc54;
+}
+
+@media (hover: hover) {
+  :is(.button, .icon-button, .il-button, .portal-link, .il-floating-contact,
+      .view-controls button, .start-actions button, .il-focus-card button,
+      .sidebar nav button):hover:not(:disabled) {
+    box-shadow: var(--glass-control-edge), 0 4px 14px #58387330;
+  }
+}
+
+@media (max-width: 800px) {
+  .agency-site .site-header nav.open {
+    --glass-solid: var(--glass-dark);
+    --glass-translucent: #261b33f0;
+    background-color: var(--glass-solid);
+    background-image: var(--glass-dark-shine);
+    box-shadow: var(--glass-dark-edge), var(--glass-raised);
+  }
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :is(.dashboard-header, .sidebar, .modal, .agency-site .site-header,
+      .agency-site .site-header nav.open, .agency-site .il-focus-card) {
+    background-color: var(--glass-translucent, var(--glass-solid));
+    -webkit-backdrop-filter: blur(15px) saturate(145%);
+    backdrop-filter: blur(15px) saturate(145%);
+  }
+
+  .il-floating-contact {
+    background-color: #bb96edf0;
+    -webkit-backdrop-filter: blur(10px) saturate(135%);
+    backdrop-filter: blur(10px) saturate(135%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :is(.login-box, .dashboard-header, .sidebar, .modal, .agency-site .site-header,
+      .agency-site .site-header nav.open, .agency-site .il-focus-card, .il-floating-contact) {
+    background-color: var(--glass-solid, #bb96ed);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .modal-backdrop {
+    background-color: #1e1726b3;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :is(.dashboard-header, .sidebar, .modal, .agency-site .site-header,
+      .agency-site .site-header nav.open, .agency-site .il-focus-card, .il-floating-contact) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.button, .icon-button, .il-button, .view-controls button, .sidebar nav button) {
+    transition: none;
+  }
+}
