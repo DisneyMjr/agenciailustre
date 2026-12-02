@@ -1648,7 +1648,7 @@ test("browser: responsive site, contact confirmation, login and persisted manage
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(base);
-    await page.getByRole("heading", { name: /Boas ideias/ }).waitFor();
+    await page.getByRole("heading", { name: /Design para marcas em movimento/i }).waitFor();
     await page.screenshot({
       path: "test-results/site-desktop.png",
       fullPage: true,
@@ -1666,7 +1666,7 @@ test("browser: responsive site, contact confirmation, login and persisted manage
       .click();
     await page.getByText("Estratégia de marca", { exact: true }).click();
     await page
-      .getByText("Clareza para escolher o caminho.", { exact: false })
+      .getByText("Diagnóstico, posicionamento e tom de voz", { exact: false })
       .waitFor();
     assert.equal(
       await page.evaluate(
@@ -2030,7 +2030,7 @@ test("browser: administrator uploads a portfolio image and publishes it on the w
     });
     assert.equal(
       await publicPage
-        .getByRole("link", { name: "Conversar com a Ilustre pelo WhatsApp" })
+        .getByRole("link", { name: "Falar pelo WhatsApp" })
         .getAttribute("href")
         .then((v) => v.includes("5537999129477")),
       true,
@@ -2049,11 +2049,11 @@ test("browser: marketing motion respects reduced motion and keyboard focus", asy
       viewport: { width: 1440, height: 1000 },
     });
     await page.goto(base);
-    await page.getByRole("heading", { name: /Marcas em/ }).waitFor();
-    await page.getByRole("link", { name: "Conheça a Ilustre" }).focus();
+    await page.getByRole("heading", { name: /Design para marcas em movimento/i }).waitFor();
+    await page.getByRole("link", { name: "Conte sobre seu projeto" }).focus();
     assert.equal(
       await page.evaluate(() =>
-        document.activeElement.textContent.includes("Conheça"),
+        document.activeElement.textContent.includes("Conte sobre"),
       ),
       true,
     );
@@ -2069,7 +2069,7 @@ test("browser: marketing motion respects reduced motion and keyboard focus", asy
       0,
     );
     await page.reload();
-    await page.getByRole("heading", { name: /Marcas em/ }).waitFor();
+    await page.getByRole("heading", { name: /Design para marcas em movimento/i }).waitFor();
     await page.locator(".il-services").scrollIntoViewIfNeeded();
     assert.equal(
       await page.evaluate(
