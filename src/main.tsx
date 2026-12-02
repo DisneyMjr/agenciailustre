@@ -206,7 +206,59 @@ function App() {
       document.body.style.overflow = "";
     };
   }, []);
+  if (location.pathname.replace(/\/$/, "") === "/privacidade") return <PrivacyPolicy />;
   return portal ? <Portal /> : <Website />;
+}
+function PrivacyPolicy() {
+  useEffect(() => {
+    document.title = "Política de Privacidade | Agência Ilustre";
+  }, []);
+
+  return (
+    <div className="wrap">
+      <header><Brand /></header>
+      <main className="panel">
+        <h1>Política de Privacidade da Agência Ilustre</h1>
+        <h2>Contato e acesso ao portal</h2>
+        <p>
+          O formulário coleta nome, e-mail e mensagem para que a Agência Ilustre
+          responda à solicitação e organize o atendimento. Os registros são
+          armazenados na Cloudflare e ficam acessíveis à equipe autorizada.
+          O portal usa um cookie essencial de sessão com duração de até oito horas.
+          O site não instala cookies de publicidade.
+        </p>
+        <h2>Integração com o Google Drive</h2>
+        <p>
+          A Agência Ilustre usa o Google Drive para guardar fotos e vídeos enviados
+          pela equipe e disponibilizá-los na área do cliente. A conexão usa a conta
+          do Google indicada pela agência. O portal consulta o e-mail dessa conta
+          para confirmar a identidade de quem autorizou a integração.
+        </p>
+        <p>
+          A permissão do Drive fica restrita aos arquivos usados com o aplicativo.
+          O portal usa essa permissão para criar pastas, enviar, listar, exibir e
+          disponibilizar os materiais para download. Os arquivos ficam no Google
+          Drive e a credencial de renovação fica criptografada no banco do portal
+          na Cloudflare. A equipe autorizada pode gerenciar os materiais, e cada
+          cliente autenticado pode consultar os materiais vinculados ao seu cadastro.
+          A agência usa os dados do Google para oferecer essa funcionalidade.
+        </p>
+        <p>
+          O uso e a transferência de informações recebidas das APIs do Google
+          seguem a <a href="https://developers.google.com/terms/api-services-user-data-policy">
+            Política de Dados do Usuário dos Serviços de API do Google
+          </a>, incluindo os requisitos de uso limitado.
+        </p>
+        <h2>Solicitações sobre seus dados</h2>
+        <p>
+          Para solicitar acesso, correção ou exclusão dos dados, entre em contato
+          pelo <a href="/#contato">formulário da Agência Ilustre</a>.
+          O responsável pela conta do Google pode revogar a integração nas
+          configurações de acesso de terceiros da conta.
+        </p>
+      </main>
+    </div>
+  );
 }
 function Website() {
   useAgencyMotion();
@@ -458,7 +510,7 @@ function Website() {
           <div className="footer-links">
             <a href="#servicos">Nossas frentes</a>
             <a href="/portal">Área do cliente</a>
-            <button onClick={() => setPrivacy(true)}>Privacidade</button>
+            <a href="/privacidade">Privacidade</a>
           </div>
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} Agência Ilustre</span>
