@@ -72,90 +72,83 @@ export function PortfolioGallery({ request }: { request: Request }) {
     };
   }, [page, request]);
   return (
-    <section className="il-portfolio il-container" id="trabalhos">
-      <div className="il-section-title">
-        <div>
-          <p className="il-kicker">03 / IDEIAS QUE GANHAM FORMA</p>
-          <h2>
-            O próximo trabalho
-            <br />
-            pode ser <em>o seu.</em>
-          </h2>
-        </div>
-        <p>
-          Conheça os projetos publicados pela Ilustre.
-          <br />
-          Cada marca tem uma história para contar.
-        </p>
-      </div>
-      {error ? (
-        <p role="status" className="il-empty-work">
-          {error} <a href="#contato">Vamos conversar sobre seu projeto.</a>
-        </p>
-      ) : rows.length ? (
-        <>
-          <div className="il-work-grid">
-            {rows.map((row) => (
-              <article className="il-work-card" key={row.id}>
-                {row.image_url ? (
-                  <img
-                    src={row.image_url}
-                    alt={row.title}
-                    width="800"
-                    height="600"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="il-work-placeholder" aria-hidden="true">
-                    <span>{row.title.slice(0, 1)}</span>
-                  </div>
-                )}
-                <div className="il-work-copy">
-                  <span>{row.category}</span>
-                  <h3>{row.title}</h3>
-                  <p>{row.summary}</p>
-                  {row.project_url && (
-                    <a href={row.project_url} target="_blank" rel="noreferrer">
-                      Conhecer projeto <ArrowUpRight size={16} />
-                    </a>
+    <section
+      className="home-work home-panel"
+      id="trabalhos"
+      aria-labelledby="home-work-title"
+    >
+      <div className="wrap home-wrap">
+        <h2 id="home-work-title">Trabalhos da Ilustre</h2>
+        {error ? (
+          <p role="status" className="il-empty-work">
+            {error} <a href="#contato">Conte sobre seu projeto</a>
+          </p>
+        ) : rows.length ? (
+          <>
+            <div className="il-work-grid">
+              {rows.map((row) => (
+                <article className="il-work-card" key={row.id}>
+                  {row.image_url ? (
+                    <img
+                      src={row.image_url}
+                      alt={row.title}
+                      width="800"
+                      height="600"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="il-work-placeholder" aria-hidden="true">
+                      <span>{row.title.slice(0, 1)}</span>
+                    </div>
                   )}
-                </div>
-              </article>
-            ))}
+                  <div className="il-work-copy">
+                    <span>{row.category}</span>
+                    <h3>{row.title}</h3>
+                    <p>{row.summary}</p>
+                    {row.project_url && (
+                      <a
+                        href={row.project_url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Ver projeto <ArrowUpRight size={16} />
+                      </a>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+            {more && (
+              <button
+                className="il-button il-outline il-load"
+                disabled={loading}
+                onClick={() => setPage((v) => v + 1)}
+              >
+                {loading ? "Carregando…" : "Ver mais trabalhos"}{" "}
+                <Plus size={17} />
+              </button>
+            )}
+          </>
+        ) : (
+          <div className="il-empty-work">
+            <div>
+              <h3>
+                {loading
+                  ? "Carregando trabalhos…"
+                  : "Ainda sem trabalhos publicados"}
+              </h3>
+              <p>
+                {loading
+                  ? "Um instante."
+                  : "Conheça os serviços que a Ilustre oferece para a sua marca."}
+              </p>
+            </div>
+            <a className="il-button il-outline" href="#contato">
+              Vamos criar? <ArrowUpRight size={17} />
+            </a>
           </div>
-          {more && (
-            <button
-              className="il-button il-outline il-load"
-              disabled={loading}
-              onClick={() => setPage((v) => v + 1)}
-            >
-              {loading ? "Carregando…" : "Ver mais trabalhos"}{" "}
-              <Plus size={17} />
-            </button>
-          )}
-        </>
-      ) : (
-        <div className="il-empty-work">
-          <span className="il-empty-orbit" aria-hidden="true">
-            ↗
-          </span>
-          <div>
-            <h3>
-              {loading
-                ? "Preparando nossa seleção…"
-                : "Toda marca tem um próximo capítulo."}
-            </h3>
-            <p>
-              {loading
-                ? "Carregando os projetos publicados."
-                : "Conte o que você quer construir. Vamos pensar no caminho juntos."}
-            </p>
-          </div>
-          <a className="il-button il-outline" href="#contato">
-            Vamos criar? <ArrowUpRight size={17} />
-          </a>
-        </div>
-      )}
+        )}
+      </div>
     </section>
   );
 }

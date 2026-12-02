@@ -9,7 +9,7 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   const response = await page.goto(base);
   if (response.status() !== 200) throw Error("Site unavailable");
-  await page.getByRole("heading", { name: /Boas ideias/ }).waitFor();
+  await page.getByRole("heading", { name: /Design para marcas em movimento/i }).waitFor();
   await page.screenshot({
     path: "test-results/public-site.png",
     fullPage: true,

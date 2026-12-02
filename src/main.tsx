@@ -6,7 +6,6 @@ import {
   AgencyAbout,
   AgencyServices,
   AgencyProcess,
-  AgencyCTA,
   whatsapp,
 } from "./agency-sections";
 import { PortfolioGallery, PortfolioManager } from "./portfolio";
@@ -240,243 +239,173 @@ function Website() {
       <a className="skip" href="#conteudo">
         Pular para o conteúdo
       </a>
-      <header className="site-header wrap">
-        <Brand />
-        <nav className={menu ? "open" : ""} aria-label="Principal">
-          <a href="#sobre" onClick={() => setMenu(false)}>
-            A agência
-          </a>
-          <a href="#servicos" onClick={() => setMenu(false)}>
-            O que fazemos
-          </a>
-          <a href="#trabalhos" onClick={() => setMenu(false)}>
-            Trabalhos
-          </a>
-          <a href="#agendar" onClick={() => setMenu(false)}>
-            Agendar
-          </a>
-          <a href="#processo" onClick={() => setMenu(false)}>
-            Nosso jeito
-          </a>
-          <a href="/portal" className="portal-link">
-            Área do cliente <ArrowUpRight size={16} />
-          </a>
-        </nav>
-        <button
-          className="menu-button icon-button"
-          aria-label={menu ? "Fechar menu" : "Abrir menu"}
-          aria-expanded={menu}
-          onClick={() => setMenu(!menu)}
-        >
-          {menu ? <X /> : <Menu />}
-        </button>
-      </header>
-      <main id="conteudo">
-        <AgencyHero />
-        <div className="il-ribbon" aria-hidden="true">
-          <span>ESTRATÉGIA</span>
-          <IlustreMark />
-          <span>CRIATIVIDADE</span>
-          <IlustreMark />
-          <span>PUBLICIDADE</span>
-          <IlustreMark />
-          <span>CONEXÃO</span>
-          <IlustreMark />
-          <span>ILUSTRE</span>
-          <IlustreMark />
+      <header className="home-header" id="inicio">
+        <div className="wrap home-wrap home-nav">
+          <Brand />
+          <button
+            className="home-menu-button icon-button"
+            aria-label={menu ? "Fechar menu" : "Abrir menu"}
+            aria-expanded={menu}
+            aria-controls="home-menu"
+            onClick={() => setMenu(!menu)}
+          >
+            {menu ? <X /> : <Menu />}
+          </button>
+          <nav
+            id="home-menu"
+            className={menu ? "open" : ""}
+            aria-label="Principal"
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && menu) {
+                setMenu(false);
+                event.currentTarget.parentElement
+                  ?.querySelector("button")
+                  ?.focus();
+              }
+            }}
+          >
+            <a href="#trabalhos" onClick={() => setMenu(false)}>
+              Trabalhos
+            </a>
+            <a href="#servicos" onClick={() => setMenu(false)}>
+              O que fazemos
+            </a>
+            <a href="#sobre" onClick={() => setMenu(false)}>
+              A agência
+            </a>
+            <a href="#processo" onClick={() => setMenu(false)}>
+              Processo
+            </a>
+            <a href="#agendar" onClick={() => setMenu(false)}>
+              Agendar
+            </a>
+            <a href="/portal" className="portal-link">
+              Área do cliente <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          </nav>
         </div>
-        <AgencyAbout />
-        <AgencyServices />
+      </header>
+      <main id="conteudo" tabIndex={-1}>
+        <AgencyHero />
         <PortfolioGallery request={api} />
-        <AgencyCTA />
+        <AgencyServices />
+        <AgencyAbout />
         <AgencyProcess />
         <PublicBooking />
-        <section className="portal-promo">
-          <div className="wrap portal-promo-inner">
+        <section
+          className="home-panel home-contact"
+          id="contato"
+          aria-labelledby="home-contact-title"
+        >
+          <div className="wrap home-wrap home-split">
             <div>
-              <p className="eyebrow">CRIAR JUNTOS. ACOMPANHAR DE PERTO.</p>
-              <h2>
-                Seu projeto,
-                <br />
-                sempre <em>por perto.</em>
-              </h2>
-              <p>
-                Uma área para acompanhar projetos, consultar tarefas e
-                visualizar os lançamentos vinculados à sua marca.
+              <h2 id="home-contact-title">Vamos falar do seu projeto?</h2>
+              <p className="home-lead">
+                Conte o que você quer criar ou mudar na sua marca. A gente
+                responde pelo e-mail que você informar.
               </p>
-              <a className="button pale" href="/portal">
-                Acessar meu espaço <ArrowUpRight size={20} />
+              <a
+                className="m-link home-text-link"
+                href={whatsapp}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Falar pelo WhatsApp{" "}
+                <ArrowUpRight size={18} aria-hidden="true" />
               </a>
             </div>
-            <div
-              className="portal-illustration"
-              aria-label="Ilustração do portal, sem dados reais"
-            >
-              <div className="illustration-top">
-                <IlustreMark size={22} />
-                <span>SEU ESPAÇO ILUSTRE</span>
-                <span className="tiny-dot" />
-              </div>
-              <small>DO PLANO À ENTREGA</small>
-              <h3>Clareza em cada etapa.</h3>
-              <div className="illustration-item">
-                <span className="round-icon">
-                  <Check size={17} />
-                </span>
-                <div>
-                  Estratégia alinhada<small>Um ponto de partida em comum</small>
-                </div>
-              </div>
-              <div className="illustration-item">
-                <span className="round-icon">
-                  <Pencil size={17} />
-                </span>
-                <div>
-                  Criação em movimento<small>Ideias ganhando forma</small>
-                </div>
-              </div>
-              <div className="illustration-item">
-                <span className="round-icon">
-                  <ArrowUpRight size={17} />
-                </span>
-                <div>
-                  Próximos passos visíveis
-                  <small>O projeto sempre por perto</small>
-                </div>
-              </div>
-              <p className="illustration-note">ILUSTRAÇÃO DO PROCESSO</p>
-            </div>
-          </div>
-        </section>
-        <section className="contact wrap section" id="contato">
-          <div>
-            <p className="eyebrow">06 / VAMOS CONVERSAR</p>
-            <h2>
-              O próximo capítulo
-              <br />
-              pode começar <em>aqui.</em>
-            </h2>
-            <p>
-              Conte um pouco sobre sua marca e o que você quer construir. Vamos
-              conhecer o seu momento.
-            </p>
-            <a
-              className="il-contact-whatsapp"
-              href={whatsapp}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <Send size={19} />
-              <span>
-                Prefere uma conversa?<strong>(37) 99912-9477</strong>
-              </span>
-              <ArrowUpRight size={21} />
-            </a>
-          </div>
-          {sent ? (
-            <div className="success-block" role="status">
-              <CheckCheck size={38} />
-              <h3>Conversa iniciada.</h3>
-              <p>
-                Sua mensagem foi recebida. A equipe poderá consultá-la no CRM e
-                responder pelo e-mail informado.
-              </p>
-              <button className="text-button" onClick={() => setSent(false)}>
-                Enviar outra mensagem <ArrowRight size={17} />
-              </button>
-            </div>
-          ) : (
-            <form className="contact-form" onSubmit={contact}>
-              <label>
-                Como podemos chamar você?
-                <input
-                  name="name"
-                  autoComplete="name"
-                  required
-                  maxLength={200}
-                  placeholder="Seu nome ou sua marca"
-                />
-              </label>
-              <label>
-                Seu melhor e-mail
-                <input
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  maxLength={254}
-                  placeholder="voce@suamarca.com.br"
-                />
-              </label>
-              <label>
-                O que você tem em mente?
-                <textarea
-                  name="message"
-                  minLength={10}
-                  maxLength={4000}
-                  rows={4}
-                  required
-                  placeholder="Conte sobre seu momento e seu projeto..."
-                />
-              </label>
-              <label className="honeypot" aria-hidden="true">
-                Website
-                <input name="website" tabIndex={-1} autoComplete="off" />
-              </label>
-              <label className="checkbox">
-                <input type="checkbox" name="consent" required />
-                <span>
-                  Autorizo o uso dos meus dados para responder a este contato.{" "}
-                  <button type="button" onClick={() => setPrivacy(true)}>
-                    Como cuidamos dos dados
-                  </button>
-                </span>
-              </label>
-              {error && (
-                <p className="error" role="alert">
-                  {error}
+            {sent ? (
+              <div className="success-block" role="status">
+                <CheckCheck size={38} />
+                <h3>Conversa iniciada.</h3>
+                <p>
+                  Sua mensagem chegou. Vamos responder pelo e-mail informado.
                 </p>
-              )}
-              <button className="button dark" disabled={busy}>
-                {busy ? "Enviando..." : "Enviar minha ideia"}
-                <ArrowUpRight size={20} />
-              </button>
-            </form>
-          )}
+                <button className="text-button" onClick={() => setSent(false)}>
+                  Enviar outra mensagem <ArrowRight size={17} />
+                </button>
+              </div>
+            ) : (
+              <form className="contact-form" onSubmit={contact}>
+                <label>
+                  Como podemos chamar você?
+                  <input
+                    name="name"
+                    autoComplete="name"
+                    required
+                    maxLength={200}
+                    placeholder="Seu nome ou sua marca"
+                  />
+                </label>
+                <label>
+                  Seu melhor e-mail
+                  <input
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    maxLength={254}
+                    placeholder="voce@suamarca.com.br"
+                  />
+                </label>
+                <label>
+                  O que você tem em mente?
+                  <textarea
+                    name="message"
+                    minLength={10}
+                    maxLength={4000}
+                    rows={4}
+                    required
+                    placeholder="Conte sobre seu momento e seu projeto..."
+                  />
+                </label>
+                <label className="honeypot" aria-hidden="true">
+                  Website
+                  <input name="website" tabIndex={-1} autoComplete="off" />
+                </label>
+                <label className="checkbox">
+                  <input type="checkbox" name="consent" required />
+                  <span>
+                    Autorizo o uso dos meus dados para responder a este contato.{" "}
+                    <button type="button" onClick={() => setPrivacy(true)}>
+                      Como cuidamos dos dados
+                    </button>
+                  </span>
+                </label>
+                {error && (
+                  <p className="error" role="alert">
+                    {error}
+                  </p>
+                )}
+                <button
+                  className="btn btn--primary home-button"
+                  disabled={busy}
+                >
+                  {busy ? "Enviando..." : "Enviar minha ideia"}
+                  <ArrowUpRight size={20} />
+                </button>
+              </form>
+            )}
+          </div>
         </section>
       </main>
-      <footer className="site-footer">
-        <div className="wrap">
-          <div>
+      <footer className="home-footer">
+        <div className="wrap home-wrap">
+          <div className="home-footer-top">
             <Brand light />
-            <p>
-              Estratégia que conecta.
-              <br />
-              Criatividade que deixa marca.
-            </p>
+            <nav aria-label="Rodapé">
+              <a href="#servicos">Serviços</a>
+              <a href="#agendar">Agendar reunião</a>
+              <a href="/portal">Área do cliente</a>
+              <button onClick={() => setPrivacy(true)}>Privacidade</button>
+            </nav>
           </div>
-          <div className="footer-links">
-            <a href="#servicos">Nossas frentes</a>
-            <a href="/portal">Área do cliente</a>
-            <button onClick={() => setPrivacy(true)}>Privacidade</button>
-          </div>
-          <div className="footer-bottom">
+          <div className="home-footer-bottom">
             <span>© {new Date().getFullYear()} Agência Ilustre</span>
-            <span>FEITO PARA CONECTAR.</span>
-            <a href="#">Voltar ao topo ↑</a>
+            <a href="#inicio">Voltar ao topo ↑</a>
           </div>
         </div>
       </footer>
-      <a
-        className="il-floating-contact"
-        href={whatsapp}
-        target="_blank"
-        rel="noreferrer"
-        aria-label="Conversar com a Ilustre pelo WhatsApp"
-      >
-        <Send size={20} />
-        <span>Vamos conversar</span>
-      </a>
       {privacy && (
         <div className="modal-backdrop">
           <section
@@ -2140,6 +2069,7 @@ function IntegrationView() {
 import "./system.css";
 import "./appearance.css";
 import "./agency.css";
+import "./agency-home.css";
 
 function MauticSync({ entry }: { entry: Entry }) {
   const [ready, setReady] = useState(false),
