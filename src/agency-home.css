@@ -132,6 +132,7 @@
 }
 
 .home-hero {
+  display: block;
   padding-block: 16px;
   min-height: calc(100svh - var(--home-header-height));
 }
