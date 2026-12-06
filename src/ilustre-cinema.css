@@ -1,0 +1,215 @@
+.il-cinema {
+  --cinema-pulse: 0;
+  --cinema-glow: 108 48 178;
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(640px, calc(100svh - 72px), 940px);
+  display: grid;
+  overflow: clip;
+  color: #fff8ff;
+  background: #100b18;
+}
+
+.il-cinema[data-chapter="1"] { --cinema-glow: 146 71 211; }
+.il-cinema[data-chapter="2"] { --cinema-glow: 165 75 107; }
+
+.il-cinema-wrap {
+  width: min(100% - clamp(48px, 9.2vw, 154px), 1440px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.il-cinema-art {
+  position: absolute;
+  inset: 0 0 0 36%;
+  pointer-events: none;
+}
+
+.il-cinema-halo {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 65% 51%, #e67b2729, transparent 32%),
+    radial-gradient(ellipse at 55% 51%, rgb(var(--cinema-glow) / 0.61), transparent 66%);
+  opacity: calc(0.78 + 0.20 * var(--cinema-pulse));
+}
+
+.il-cinema-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #100b18 0%, transparent 29%), linear-gradient(0deg, #100b18 0%, transparent 19%);
+}
+
+.il-cinema-stage,
+.il-cinema-poster {
+  position: absolute;
+  inset: 2% 1% 9% 0;
+}
+
+.il-cinema-stage canvas { display: block; width: 100%; height: 100%; }
+
+.il-cinema-poster {
+  display: grid;
+  place-items: center;
+  transition: opacity 450ms ease;
+}
+
+.il-cinema[data-webgl="ready"] .il-cinema-poster { opacity: 0; }
+
+.il-cinema-poster svg {
+  width: clamp(165px, 22vw, 340px);
+  height: auto;
+  color: #eed9ff;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 0 12px #bc80ff) drop-shadow(0 0 26px #8d55db);
+}
+
+.il-cinema-poster .bulb-filament { stroke: #ffac77; }
+
+.il-cinema-poster i {
+  position: absolute;
+  width: min(72%, 535px);
+  aspect-ratio: 2.5;
+  border: 1px solid #caa0ff84;
+  border-radius: 50%;
+  box-shadow: 0 0 16px #ad68ff45, inset 0 0 12px #ad68ff36;
+  transform: rotate(-31deg);
+}
+
+.il-cinema-poster i:nth-child(2) { transform: rotate(38deg) scale(0.92); opacity: 0.74; }
+.il-cinema-poster i:nth-child(3) { transform: rotate(-65deg) scale(0.84); border-color: #f3a16b8c; }
+
+.il-cinema-copy {
+  align-self: center;
+  padding-block: 68px 52px;
+  width: fit-content;
+  max-width: 100%;
+  pointer-events: auto;
+}
+
+.agency-site .il-cinema h1 {
+  margin: 0;
+  font-size: clamp(56px, 7.35vw, 126px);
+  font-weight: 650;
+  line-height: 0.93;
+  letter-spacing: -0.085em;
+  color: #fff8ff;
+}
+
+.il-cinema h1 > span { display: block; overflow: clip; padding: 0.065em 0.14em 0.09em 0; margin-right: -0.14em; }
+.il-cinema h1 [data-cinema-line] { display: block; }
+.il-cinema h1 em {
+  font: inherit;
+  color: #d8b2ff;
+  text-shadow: 0 0 calc(12px + 19px * var(--cinema-pulse)) rgb(202 146 255 / calc(0.16 + 0.22 * var(--cinema-pulse)));
+}
+
+.il-cinema-copy > p {
+  max-width: 32ch;
+  margin: 25px 0 20px;
+  color: #e1d4ec;
+  font-size: clamp(16px, 1.5vw, 20px);
+  line-height: 1.45;
+}
+
+.il-cinema-links,
+.il-cinema-controls,
+.il-cinema-topics [role="group"] { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+
+.il-cinema-links { gap: 12px; }
+
+.il-cinema a,
+.il-cinema button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 0.89rem;
+  font-weight: 620;
+  text-decoration: none;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.il-cinema a:focus-visible,
+.il-cinema button:focus-visible { outline: 2px solid #ffb586; outline-offset: 4px; }
+
+.il-cinema .il-cinema-primary {
+  padding: 0 15px;
+  background: #eedbff;
+  color: #26133d;
+  border: 1px solid #eedbff;
+}
+
+.il-cinema .il-cinema-work {
+  padding: 0 9px;
+  color: #f6e9ff;
+}
+
+.il-cinema .il-cinema-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding-block: 12px 21px;
+  border-top: 1px solid #f4d7ff39;
+  pointer-events: auto;
+}
+
+.il-cinema button {
+  cursor: pointer;
+  color: #ecddf5;
+  border: 1px solid #dfbbf54a;
+  background: #160e20;
+  padding-inline: 12px;
+}
+
+.il-cinema button[aria-pressed="true"] { color: #21112d; background: #debbff; border-color: #debbff; }
+.il-cinema button:disabled { cursor: default; opacity: 0.66; }
+.il-cinema-controls > button:first-child { min-width: 44px; }
+.il-cinema-topics > p { color: #d6c6e2; margin: 7px 0 0; font-size: 0.85rem; }
+
+@media (hover: hover) {
+  .il-cinema a:hover,
+  .il-cinema button:enabled:hover { transform: translateY(-2px); }
+  .il-cinema .il-cinema-primary:hover { background: #fff4ff; }
+  .il-cinema .il-cinema-work:hover { color: #dfafff; }
+  .il-cinema button:enabled:hover { border-color: #dfafff; }
+}
+
+@media (max-width: 900px) {
+  .il-cinema-art { inset-inline-start: 31%; }
+  .il-cinema-wrap { width: calc(100% - 48px); }
+}
+
+@media (max-width: 730px) {
+  .il-cinema { min-height: 0; }
+  .il-cinema-wrap { width: calc(100% - 32px); }
+  .il-cinema-copy { padding: 30px 0 232px; align-self: start; }
+  .agency-site .il-cinema h1 { font-size: clamp(38px, 10.2vw, 69px); letter-spacing: -0.075em; }
+  .il-cinema-copy > p { margin: 14px 0 12px; }
+  .il-cinema-links { gap: 4px 10px; }
+  .il-cinema-art { inset: auto 0 123px; height: 274px; }
+  .il-cinema-art::after { background: linear-gradient(0deg, #100b18, transparent 28%, transparent 78%, #100b18); }
+  .il-cinema-halo { background: radial-gradient(ellipse at center, rgb(var(--cinema-glow) / 0.65), transparent 72%); }
+  .il-cinema-stage, .il-cinema-poster { inset: 0; }
+  .il-cinema-poster svg { width: clamp(130px, 36vw, 200px); }
+  .il-cinema-poster i { width: min(67%, 274px); }
+  .il-cinema .il-cinema-foot { align-items: flex-start; flex-direction: column; gap: 10px; padding-bottom: 15px; }
+  .il-cinema-topics > p { min-height: 2.5em; }
+}
+
+@media (max-width: 360px) {
+  .il-cinema-links { align-items: flex-start; flex-direction: column; }
+  .il-cinema .il-cinema-work { padding-inline: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .il-cinema *, .il-cinema *::after { transition: none !important; }
+}
