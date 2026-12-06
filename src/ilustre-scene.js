@@ -18,7 +18,7 @@ function brandSculpture(mark, compact) {
   });
   for (const path of mark.querySelectorAll("path")) {
     const material = path.classList.contains("bulb-filament") ? filament : shell;
-    const strokes = path.getAttribute("d").replace("m7 7", "M32 34").match(/M[^M]*/g);
+    const strokes = path.getAttribute("d").replace("m7 7 7-7", "M32 34l7-7").match(/M[^M]*/g);
     const sampler = path.cloneNode();
     mark.append(sampler);
     for (const stroke of strokes) {

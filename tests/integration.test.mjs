@@ -1648,7 +1648,7 @@ test("browser: responsive site, contact confirmation, login and persisted manage
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(base);
-    await page.getByRole("heading", { name: /Boas ideias/ }).waitFor();
+    await page.getByRole("heading", { name: "O extraordinário nasce da criatividade." }).waitFor();
     await page.screenshot({
       path: "test-results/site-desktop.png",
       fullPage: true,

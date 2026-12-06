@@ -3,7 +3,7 @@
   --cinema-glow: 108 48 178;
   position: relative;
   isolation: isolate;
-  min-height: clamp(640px, calc(100svh - 72px), 940px);
+  min-height: clamp(640px, calc(100svh - 100px), 940px);
   display: grid;
   overflow: clip;
   color: #fff8ff;
@@ -174,6 +174,10 @@
 .il-cinema button:disabled { cursor: default; opacity: 0.66; }
 .il-cinema-controls > button:first-child { min-width: 44px; }
 .il-cinema-topics > p { color: #d6c6e2; margin: 7px 0 0; font-size: 0.85rem; }
+
+@media (min-width: 731px) {
+  .il-cinema .il-cinema-foot { padding-inline-end: 145px; }
+}
 
 @media (hover: hover) {
   .il-cinema a:hover,
