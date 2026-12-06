@@ -1,5 +1,5 @@
 import { chromium } from "@playwright/test";
-const base = "https://agenciailustre.disneymjr.workers.dev";
+const base = (process.env.ILUSTRE_URL || "https://agenciailustre.disneymjr.workers.dev").replace(/\/$/, "");
 const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage({
@@ -9,7 +9,8 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   const response = await page.goto(base);
   if (response.status() !== 200) throw Error("Site unavailable");
-  await page.getByRole("heading", { name: /Boas ideias/ }).waitFor();
+  await page.getByRole("heading", { name: "O extraordinário nasce da criatividade." }).waitFor();
+  await page.getByRole("button", { name: "Ativar som" }).waitFor();
   await page.screenshot({
     path: "test-results/public-site.png",
     fullPage: true,

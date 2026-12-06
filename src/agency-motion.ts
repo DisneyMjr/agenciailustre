@@ -85,9 +85,6 @@ export function useAgencyMotion() {
     window.addEventListener("scroll", scroll, { passive: true });
     window.addEventListener("resize", scroll, { passive: true });
     preference.addEventListener("change", reduce);
-    root
-      .querySelectorAll(".il-hero-intro,.il-focus-card,.il-hero h1")
-      .forEach((el, i) => animate(el, i * 90));
     update();
     return () => {
       cancelAnimationFrame(frame);

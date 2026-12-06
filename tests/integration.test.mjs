@@ -1648,7 +1648,7 @@ test("browser: responsive site, contact confirmation, login and persisted manage
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(base);
-    await page.getByRole("heading", { name: /Boas ideias/ }).waitFor();
+    await page.getByRole("heading", { name: "O extraordinário nasce da criatividade." }).waitFor();
     await page.screenshot({
       path: "test-results/site-desktop.png",
       fullPage: true,
@@ -2049,15 +2049,25 @@ test("browser: marketing motion respects reduced motion and keyboard focus", asy
       viewport: { width: 1440, height: 1000 },
     });
     await page.goto(base);
-    await page.getByRole("heading", { name: /Marcas em/ }).waitFor();
-    await page.getByRole("link", { name: "Conheça a Ilustre" }).focus();
+    await page.getByRole("heading", { name: "O extraordinário nasce da criatividade." }).waitFor();
+    await page.getByRole("link", { name: "Converse com a Ilustre" }).focus();
     assert.equal(
       await page.evaluate(() =>
-        document.activeElement.textContent.includes("Conheça"),
+        document.activeElement.textContent.includes("Converse"),
       ),
       true,
     );
+    const scene = page.locator(".il-cinema");
+    await page.getByRole("button", { name: "Pausar animação" }).click();
+    assert.equal(await scene.getAttribute("data-paused"), "true");
+    await page.getByRole("button", { name: "Animar cena" }).click();
+    await page.getByRole("button", { name: "Ativar som" }).click();
+    await page.getByRole("button", { name: "Desligar som" }).click();
+    await page.getByRole("button", { name: "Ativar som" }).waitFor();
+    await page.getByRole("button", { name: "Conteúdo", exact: true }).click();
+    assert.equal(await scene.getAttribute("data-chapter"), "2");
     await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.getByRole("button", { name: "Animar cena" }).waitFor();
     assert.equal(
       await page.evaluate(
         () =>
@@ -2069,7 +2079,8 @@ test("browser: marketing motion respects reduced motion and keyboard focus", asy
       0,
     );
     await page.reload();
-    await page.getByRole("heading", { name: /Marcas em/ }).waitFor();
+    await page.getByRole("heading", { name: "O extraordinário nasce da criatividade." }).waitFor();
+    assert.equal(await scene.locator("canvas").count(), 0);
     await page.locator(".il-services").scrollIntoViewIfNeeded();
     assert.equal(
       await page.evaluate(

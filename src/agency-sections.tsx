@@ -1,6 +1,4 @@
-import { useState } from "react";
 import {
-  ArrowDownRight,
   ArrowUpRight,
   ArrowRight,
   Plus,
@@ -11,81 +9,10 @@ import {
   Check,
 } from "lucide-react";
 import { IlustreMark } from "./brand-mark";
+export { IlustreCinema as AgencyHero } from "./ilustre-cinema";
+
 export const whatsapp =
   "https://wa.me/5537999129477?text=Ol%C3%A1!%20Quero%20conversar%20sobre%20um%20projeto%20com%20a%20Ilustre.";
-export function AgencyHero() {
-  const [focus, setFocus] = useState(0);
-  const topics = [
-    { name: "Estratégia", text: "Um caminho claro para a sua marca." },
-    { name: "Design", text: "Uma identidade que faz sentir." },
-    { name: "Conteúdo", text: "Boas conversas aproximam pessoas." },
-  ];
-  return (
-    <section className="il-hero" aria-labelledby="il-hero-title">
-      <img
-        className="il-hero-photo"
-        src="/images/ilustre-editorial.jpg"
-        alt="Retrato editorial conceitual em preto e branco"
-        width="1536"
-        height="1024"
-        fetchPriority="high"
-      />
-      <div className="il-hero-shade" />
-      <div className="il-hero-intro">
-        <span className="il-dot" />
-        <p>
-          Uma boa ideia muda tudo.
-          <br />
-          <strong>A próxima pode ser a sua.</strong>
-        </p>
-        <a href="#contato" className="il-hero-link">
-          <span>
-            <ArrowDownRight size={24} />
-          </span>
-          Conheça a Ilustre
-        </a>
-      </div>
-      <div className="il-focus-card">
-        <span className="il-kicker">NO CENTRO DA CONVERSA</span>
-        <div role="group" aria-label="Frentes criativas">
-          {topics.map((topic, i) => (
-            <button
-              key={topic.name}
-              aria-pressed={focus === i}
-              onClick={() => setFocus(i)}
-            >
-              {topic.name}
-            </button>
-          ))}
-        </div>
-        <p aria-live="polite">{topics[focus].text}</p>
-      </div>
-      <div className="il-light-object" aria-hidden="true">
-        <div />
-        <IlustreMark size={100} />
-        <span>
-          INSPIRE.
-          <br />
-          CRIE. ILUSTRE.
-        </span>
-      </div>
-      <h1 id="il-hero-title">
-        <span className="sr-only">Boas ideias. </span>
-        <span>Marcas em</span>
-        <span>
-          <em>movimento.</em>
-          <ArrowUpRight />
-        </span>
-      </h1>
-      <div className="il-hero-bottom">
-        <span>ESTRATÉGIA × CRIATIVIDADE × PRESENÇA</span>
-        <a href="#sobre">
-          Role para descobrir <ArrowDownRight size={15} />
-        </a>
-      </div>
-    </section>
-  );
-}
 export function CreativeSculpture({
   variant = "purple",
 }: {
