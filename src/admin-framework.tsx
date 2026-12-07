@@ -3,7 +3,8 @@ import {
   Admin, BooleanField, BooleanInput, Create, CustomRoutes, DataTable, DeleteButton,
   Edit, EditButton, FileField, FileInput, HttpError, ImageField, List, NumberInput, Resource,
   SimpleForm, TextInput, TopToolbar, SaveButton, Toolbar, defaultDataProvider,
-  required, type AuthProvider, type DataProvider, type RaRecord,
+  required, type AuthProvider, type DataProvider, type RaRecord, type CreateParams, type DeleteParams,
+  type GetListParams, type GetOneParams, type UpdateParams,
 } from "react-admin";
 import { Route, useLocation, useNavigate } from "react-router-dom";
 import type { DashboardSection, User } from "./types";
@@ -12,14 +13,14 @@ type AdminRoute = { key: DashboardSection; label: string };
 
 const base = "/api/admin/client-logos";
 
-async function logoRequest(path = "", method = "GET", data?: unknown) {
+async function logoRequest<T>(path = "", method = "GET", data?: unknown): Promise<T> {
   const response = await fetch(base + path, {
     method,
     credentials: "same-origin",
     headers: method === "GET" ? {} : { "Content-Type": "application/json" },
     body: method === "GET" ? undefined : JSON.stringify(data ?? {}),
   });
-  const result = await response.json();
+  const result = await response.json() as T & { error?: string; message?: string };
   if (!response.ok) throw new HttpError(result.error ?? result.message ?? "Não foi possível concluir a operação.", response.status);
   return result;
 }
@@ -40,16 +41,21 @@ async function logoPayload(data: Partial<RaRecord>) {
 
 const logoProvider: DataProvider = {
   ...defaultDataProvider,
-  getList: async (_resource, { pagination, sort }) => {
-    const { items } = await logoRequest();
+  getList: async <RecordType extends RaRecord,>(_resource: string, { pagination, sort }: GetListParams) => {
+    const { items } = await logoRequest<{ items: RecordType[] }>();
     const { page, perPage } = pagination ?? { page: 1, perPage: 25 };
     if (sort?.order === "DESC") items.reverse();
     return { data: items.slice((page - 1) * perPage, page * perPage), total: items.length };
   },
-  getOne: async (_resource, { id }) => ({ data: await logoRequest("/" + encodeURIComponent(id)) }),
-  create: async (_resource, { data }) => ({ data: await logoRequest("", "POST", await logoPayload(data)) }),
-  update: async (_resource, { id, data }) => ({ data: await logoRequest("/" + encodeURIComponent(id), "PUT", await logoPayload(data)) }),
-  delete: async (_resource, { id }) => ({ data: await logoRequest("/" + encodeURIComponent(id), "DELETE") }),
+  getOne: async <RecordType extends RaRecord,>(_resource: string, { id }: GetOneParams<RecordType>) =>
+    ({ data: await logoRequest<RecordType>("/" + encodeURIComponent(id)) }),
+  create: async <RecordType extends Omit<RaRecord, "id">, ResultRecordType extends RaRecord>(
+    _resource: string, { data }: CreateParams<RecordType>,
+  ) => ({ data: await logoRequest<ResultRecordType>("", "POST", await logoPayload(data)) }),
+  update: async <RecordType extends RaRecord,>(_resource: string, { id, data }: UpdateParams<RecordType>) =>
+    ({ data: await logoRequest<RecordType>("/" + encodeURIComponent(id), "PUT", await logoPayload(data)) }),
+  delete: async <RecordType extends RaRecord,>(_resource: string, { id }: DeleteParams<RecordType>) =>
+    ({ data: await logoRequest<RecordType>("/" + encodeURIComponent(id), "DELETE") }),
 };
 
 const logoInputs = (creating: boolean) => (
@@ -162,7 +168,7 @@ export default function AdminFramework({
   }, [Layout, user, onLogout, routes]);
 
   return (
-    <Admin disableTelemetry authProvider={auth} dataProvider={logoProvider} loginPage={false} requireAuth dashboard={Blank} layout={AdminLayout}>
+    <Admin title="Painel Ilustre" disableTelemetry authProvider={auth} dataProvider={logoProvider} loginPage={false} requireAuth dashboard={Blank} layout={AdminLayout}>
       <CustomRoutes>
         {routes.filter(route => route.key !== "overview" && route.key !== "client-logos").map(route =>
           <Route key={route.key} path={"/" + route.key} element={<Blank />} />,

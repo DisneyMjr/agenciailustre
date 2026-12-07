@@ -153,7 +153,7 @@ export function ClientLogos() {
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/client-logos", { signal: controller.signal })
-      .then(response => response.ok ? response.json() : { items: [] })
+      .then(response => response.ok ? response.json() as Promise<{ items: Logo[] }> : { items: [] })
       .then(data => setItems(Array.isArray(data.items) ? data.items : []))
       .catch(() => {});
     return () => controller.abort();

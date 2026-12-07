@@ -65,7 +65,7 @@ export function mountSculpture(host: HTMLDivElement) {
   secondary.rotation.set(0.78, -0.68, 1.05);
   group.add(primary, secondary);
   scene.add(group);
-  host.append(renderer.domElement);
+  host.appendChild(renderer.domElement);
 
   function resize() {
     const width = Math.max(host.clientWidth, 1);
