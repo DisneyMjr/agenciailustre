@@ -2180,12 +2180,11 @@ test("browser: opening follows scroll and respects reduced motion", async () => 
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     await page.addInitScript(() => {
       const resume = AudioContext.prototype.resume;
+      let clicked = false;
+      document.addEventListener("click", event => { if (event.isTrusted) clicked = true; }, { capture: true });
       AudioContext.prototype.resume = function () {
-        // Browser profiles differ in autoplay permission. Force a pending attempt
-        // before the first gesture, then use the real audio implementation.
-        return navigator.userActivation.hasBeenActive
-          ? resume.call(this)
-          : new Promise(() => {});
+        // Playwright can grant activation while inspecting the page. Wait for actual input.
+        return clicked ? resume.call(this) : new Promise(() => {});
       };
     });
     await page.goto(base);
