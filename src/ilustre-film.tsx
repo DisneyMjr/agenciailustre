@@ -176,6 +176,11 @@ export function IlustreFilm() {
       if (!media.matches) return;
       resumeInView = false;
       stop();
+      if (!manual) {
+        shown = 0;
+        movie.current?.progress(0, true);
+        line.style.transform = "scaleX(0)";
+      }
     };
     frame.addEventListener("ilustre:film-toggle", onCommand);
     document.addEventListener("visibilitychange", onHidden);

@@ -101,6 +101,7 @@
 }
 .if-device-copy {
   position: absolute;
+  color: #291737;
   left: 10%;
   top: 36%;
   font-size: clamp(33px, 7.2vw, 103px);
@@ -153,7 +154,7 @@
 .if-logo { display: flex; justify-content: center; align-items: center; gap: 14px; color: #67329e; }
 .if-logo strong { font-size: clamp(66px, 12vw, 162px); letter-spacing: -0.1em; line-height: 1; }
 .if-logo svg { width: clamp(44px, 8vw, 96px); height: auto; }
-.if-signature p { margin: 12px 0 0; font-size: clamp(14px, 2.3vw, 28px); font-weight: 620; }
+.if-signature p { margin: 12px 0 0; color: #291737; font-size: clamp(14px, 2.3vw, 28px); font-weight: 620; }
 .if-spark { position: absolute; width: clamp(16px, 4.7vw, 66px); aspect-ratio: 1; background: #ac72ec; clip-path: polygon(50% 0,57% 42%,100% 50%,57% 58%,50% 100%,43% 58%,0 50%,43% 42%); }
 .if-spark:nth-child(1) { top: 17%; left: 24%; rotate: 15deg; }
 .if-spark:nth-child(2) { top: 23%; right: 22%; background: #ef985f; }
