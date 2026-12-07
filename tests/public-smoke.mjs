@@ -9,8 +9,8 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   const response = await page.goto(base);
   if (response.status() !== 200) throw Error("Site unavailable");
-  await page.getByRole("heading", { name: "O extraordinário nasce da criatividade." }).waitFor();
-  await page.getByRole("button", { name: "Ativar som" }).waitFor();
+  await page.getByRole("heading", { name: "Agência Ilustre", exact: true }).waitFor();
+  await page.locator("#filme .if-stage").waitFor();
   await page.screenshot({
     path: "test-results/public-site.png",
     fullPage: true,

@@ -274,9 +274,9 @@
 .il-about {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 105px;
+  gap: clamp(24px, 6vw, 95px);
   align-items: center;
-  padding-block: 120px;
+  padding-block: clamp(56px, 7vw, 106px);
 }
 .il-about-art {
   position: relative;
@@ -291,7 +291,8 @@
   font-size: 16px;
   color: #a99cb5;
   line-height: 1.9;
-  margin-top: 25px;
+  margin-top: 0;
+  max-width: 47ch;
 }
 .il-about-copy h2 em {
   color: var(--il-orange);
@@ -2061,5 +2062,36 @@
 @media (prefers-reduced-motion: reduce) {
   :is(.button, .icon-button, .il-button, .view-controls button, .sidebar nav button) {
     transition: none;
+  }
+}
+
+.agency-site .il-service-grid {
+  grid-template-columns: 1fr;
+  gap: 0;
+  border-top: 1px solid #624f75;
+}
+.agency-site .il-service-card {
+  border: 0;
+  border-bottom: 1px solid #624f75;
+  border-radius: 0;
+  background: transparent;
+}
+.agency-site .il-service-icon {
+  display: grid;
+  flex: 0 0 38px;
+  place-items: center;
+  color: #c39bec;
+}
+.agency-site .il-service-card summary {
+  padding-inline: 12px;
+}
+.agency-site .portal-promo-inner {
+  grid-template-columns: minmax(0, 710px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .agency-site[data-scroll-motion] .il-about h2,
+  .agency-site[data-scroll-motion] .il-section-title h2 {
+    transform: translateY(calc(16px * (1 - var(--il-chapter, var(--il-arrival, 1)))));
+    opacity: calc(0.82 + 0.18 * var(--il-chapter, var(--il-arrival, 1)));
   }
 }

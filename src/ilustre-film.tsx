@@ -1,62 +1,65 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowDown, Check, Layers, Pause, Play, RotateCcw } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { Check, Layers } from "lucide-react";
 import type { gsap as gsapType } from "gsap";
 import { IlustreMark } from "./brand-mark";
 import "./ilustre-film.css";
 
-const BEAT = 60 / 128;
-const at = (beats: number) => beats * BEAT;
+const at = (beats: number) => beats * (60 / 128);
 const tiles = Array.from({ length: 12 }, (_, index) => index);
-const SCRUB_VIEWPORT = "(min-width: 960px) and (min-height: 650px) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
+const SCRUB_VIEWPORT = "(min-height: 480px) and (prefers-reduced-motion: no-preference)";
 
 export function IlustreFilm() {
   const opening = useRef<HTMLElement>(null);
   const shell = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const progress = useRef<HTMLSpanElement>(null);
-  const movie = useRef<ReturnType<typeof gsapType.timeline> | null>(null);
-  const signal = useRef<"idle" | "play" | "pause" | "ended">("idle");
-  const [mode, setMode] = useState(signal.current);
 
   useEffect(() => {
     const frame = stage.current;
-    const line = progress.current;
     const region = opening.current;
     const panel = shell.current;
-    if (!frame || !line || !region || !panel) return;
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const scrollMode = matchMedia(SCRUB_VIEWPORT);
+    if (!frame || !region || !panel) return;
+
+    const motion = matchMedia(SCRUB_VIEWPORT);
     let animation: ReturnType<typeof gsapType.context> | undefined;
-    let mounted = true;
-    let loading = false;
-    let visible = false;
-    let autoStarted = false;
-    let resumeInView = false;
-    let manual = false;
+    let movie: ReturnType<typeof gsapType.timeline> | undefined;
+    let observer: IntersectionObserver | undefined;
+    let ready = false;
+    let revision = 0;
     let scrollFrame = 0;
     let last = 0;
     let target = 0;
     let shown = 0;
-    const change = (state: typeof signal.current) => {
-      signal.current = state;
-      setMode(state);
+
+    const advance = (now: number) => {
+      scrollFrame = 0;
+      if (!movie || document.hidden) {
+        last = 0;
+        return;
+      }
+      const elapsed = last ? Math.min(now - last, 50) : 16;
+      last = now;
+      const delta = target - shown;
+      shown = Math.abs(delta) < 0.0012 ? target : shown + delta * (1 - Math.exp(-elapsed / 100));
+      movie.progress(shown, true);
+      if (shown !== target) scrollFrame = requestAnimationFrame(advance);
+      else last = 0;
     };
 
-    const prepare = async () => {
-      if (movie.current || loading) return;
-      loading = true;
+    const seekOnScroll = () => {
+      if (!movie || document.hidden) return;
+      const travel = region.offsetHeight - panel.offsetHeight;
+      const offset = Math.max(0, -region.getBoundingClientRect().top);
+      target = Math.min(1, offset / Math.max(1, travel));
+      if (!scrollFrame && Math.abs(target - shown) > 0.0001) scrollFrame = requestAnimationFrame(advance);
+    };
+
+    const prepare = async (version: number) => {
       try {
         const { gsap } = await import("gsap");
-        if (!mounted) return;
+        if (version !== revision) return;
         animation = gsap.context(() => {
-          const film = gsap.timeline({
-            paused: true,
-            defaults: { ease: "power3.inOut" },
-            onUpdate: () => { line.style.transform = `scaleX(${film.progress()})`; },
-            onComplete: () => { if (signal.current === "play") change("ended"); },
-          });
-          movie.current = film;
-          film
+          movie = gsap.timeline({ paused: true, defaults: { ease: "power3.inOut" } });
+          movie
             .set(".if-cover-copy, .if-cover-mark", { autoAlpha: 1 }, 0)
             .from(".if-word", { yPercent: 16, opacity: 0.7, immediateRender: false, duration: at(1.5), stagger: at(0.65), ease: "power4.out" }, at(0.15))
             .from(".if-cover-mark", { scale: 0.65, rotate: -21, duration: at(3) }, at(0.1))
@@ -78,148 +81,56 @@ export function IlustreFilm() {
             .from(".if-signature .if-spark", { scale: 0, opacity: 0, stagger: at(0.08), duration: at(2.2), ease: "back.out(1.5)" }, at(22))
             .from(".if-signature p", { opacity: 0, y: 14, duration: at(1.9) }, at(23.1))
             .to({}, { duration: at(4) }, at(28));
-          film.progress(0).pause();
-          if (signal.current === "play" && visible && !document.hidden) film.play();
-          else seekOnScroll();
         }, frame);
+        ready = true;
+        region.setAttribute("data-scroll-film", "");
+        seekOnScroll();
       } catch {
-        if (mounted) change("idle");
-      } finally {
-        loading = false;
+        if (version === revision) reset();
       }
     };
 
-    const advance = (now: number) => {
-      scrollFrame = 0;
-      if (!scrollMode.matches || manual || document.hidden || !movie.current) {
-        last = 0;
-        return;
-      }
-      const elapsed = last ? Math.min(now - last, 50) : 16;
-      last = now;
-      const delta = target - shown;
-      shown = Math.abs(delta) < 0.0012 ? target : shown + delta * (1 - Math.exp(-elapsed / 100));
-      movie.current.progress(shown, true);
-      line.style.transform = `scaleX(${shown})`;
-      if (shown !== target) scrollFrame = requestAnimationFrame(advance);
-      else last = 0;
-    };
-    const seekOnScroll = () => {
-      if (!scrollMode.matches || manual || document.hidden || !movie.current) return;
-      const travel = region.offsetHeight - panel.offsetHeight;
-      const start = Math.min(28, innerHeight * 0.035);
-      target = Math.min(1, Math.max(0, (start - region.getBoundingClientRect().top) / Math.max(1, travel - start)));
-      if (!scrollFrame && Math.abs(target - shown) > 0.0001) scrollFrame = requestAnimationFrame(advance);
-    };
-    const useScrollMode = () => {
-      region.toggleAttribute("data-scroll-film", scrollMode.matches);
-      if (scrollMode.matches && !manual) {
-        movie.current?.pause();
-        if (signal.current !== "idle") change("idle");
-        shown = movie.current?.progress() ?? 0;
-        if (visible) void prepare();
-        seekOnScroll();
-      }
-    };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (!visible) {
-        movie.current?.pause();
-        if (signal.current === "play") {
-          resumeInView = true;
-          change("pause");
-        }
-        return;
-      }
-      if (scrollMode.matches && !manual) {
-        void prepare();
-        seekOnScroll();
-        return;
-      }
-      if (entry.intersectionRatio < 0.5 || (autoStarted && !resumeInView) || media.matches || document.hidden) return;
-      autoStarted = true;
-      resumeInView = false;
-      change("play");
-      if (movie.current) movie.current.play();
-      else void prepare();
-    }, { threshold: [0, 0.5] });
-    observer.observe(frame);
-    const onCommand = () => {
-      manual = true;
-      cancelAnimationFrame(scrollFrame);
-      scrollFrame = 0;
-      autoStarted = true;
-      resumeInView = false;
-      if (signal.current === "play") {
-        movie.current?.pause();
-        change("pause");
-      } else if (movie.current) {
-        if (signal.current === "ended" || signal.current === "idle") movie.current.restart();
-        else movie.current.play();
-        change("play");
-      } else {
-        visible = true;
-        change("play");
-        void prepare();
-      }
-    };
-    const stop = () => {
-      if (signal.current !== "play") return;
-      movie.current?.pause();
-      change("pause");
-    };
-    const onHidden = () => {
-      if (document.hidden) stop();
-      else seekOnScroll();
-    };
-    const onPreference = () => {
-      if (!media.matches) return;
-      resumeInView = false;
-      stop();
-      if (!manual) {
-        shown = 0;
-        movie.current?.progress(0, true);
-        line.style.transform = "scaleX(0)";
-      }
-    };
-    frame.addEventListener("ilustre:film-toggle", onCommand);
-    document.addEventListener("visibilitychange", onHidden);
-    media.addEventListener("change", onPreference);
-    scrollMode.addEventListener("change", useScrollMode);
-    window.addEventListener("scroll", seekOnScroll, { passive: true });
-    window.addEventListener("resize", seekOnScroll, { passive: true });
-    useScrollMode();
-    return () => {
-      mounted = false;
-      observer.disconnect();
+    const reset = () => {
+      revision++;
+      observer?.disconnect();
       cancelAnimationFrame(scrollFrame);
       animation?.revert();
-      movie.current = null;
-      frame.removeEventListener("ilustre:film-toggle", onCommand);
-      document.removeEventListener("visibilitychange", onHidden);
-      media.removeEventListener("change", onPreference);
-      scrollMode.removeEventListener("change", useScrollMode);
+      region.removeAttribute("data-scroll-film");
+      animation = undefined;
+      movie = undefined;
+      ready = false;
+      scrollFrame = last = target = shown = 0;
+    };
+
+    const applyMotion = () => {
+      reset();
+      if (!motion.matches) return;
+      observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting || ready) return;
+        observer?.disconnect();
+        void prepare(revision);
+      });
+      observer.observe(frame);
+    };
+
+    motion.addEventListener("change", applyMotion);
+    window.addEventListener("scroll", seekOnScroll, { passive: true });
+    window.addEventListener("resize", seekOnScroll, { passive: true });
+    document.addEventListener("visibilitychange", seekOnScroll);
+    applyMotion();
+    return () => {
+      reset();
+      motion.removeEventListener("change", applyMotion);
       window.removeEventListener("scroll", seekOnScroll);
       window.removeEventListener("resize", seekOnScroll);
+      document.removeEventListener("visibilitychange", seekOnScroll);
     };
   }, []);
 
   return (
-    <section className="il-film" aria-labelledby="il-filme" id="filme" ref={opening}>
+    <section className="il-film" id="filme" ref={opening} aria-label="Abertura da Ilustre">
+      <h1 className="sr-only">Agência Ilustre</h1>
       <div className="if-shell" ref={shell}>
-        <div className="if-head">
-          <h2 id="il-filme">Filme da Ilustre</h2>
-          <p>Da primeira faísca à ideia em movimento.</p>
-          <a className="if-skip" href="#inicio-agencia">Conheça a agência <ArrowDown size={17} aria-hidden="true" /></a>
-        </div>
-        <div className="if-controls">
-          <button type="button" onClick={() => stage.current?.dispatchEvent(new Event("ilustre:film-toggle"))}>
-            {mode === "play" ? <Pause size={17} aria-hidden="true" /> : mode === "ended" ? <RotateCcw size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
-            {mode === "play" ? "Pausar filme" : mode === "ended" ? "Rever filme" : mode === "pause" ? "Continuar filme" : "Reproduzir filme"}
-          </button>
-          <div className="if-progress" aria-hidden="true"><span ref={progress} /></div>
-          <span className="if-scroll-hint">Role para avançar <ArrowDown size={14} aria-hidden="true" /></span>
-        </div>
         <div className="if-stage" ref={stage}>
           <div className="if-visual" aria-hidden="true">
             <div className="if-cover if-shot">

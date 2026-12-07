@@ -6,74 +6,23 @@ import {
   Palette,
   Send,
   Globe,
-  Check,
 } from "lucide-react";
 import { IlustreMark } from "./brand-mark";
-export { IlustreCinema as AgencyHero } from "./ilustre-cinema";
 
 export const whatsapp =
   "https://wa.me/5537999129477?text=Ol%C3%A1!%20Quero%20conversar%20sobre%20um%20projeto%20com%20a%20Ilustre.";
-export function CreativeSculpture({
-  variant = "purple",
-}: {
-  variant?: string;
-}) {
-  return (
-    <div className={"il-sculpture " + variant} aria-hidden="true">
-      <i className="il-sculpture-ring one" />
-      <i className="il-sculpture-ring two" />
-      <i className="il-sculpture-ring three" />
-      <span className="il-sculpture-sphere" />
-      <span className="il-sculpture-dot" />
-    </div>
-  );
-}
 export function AgencyAbout() {
   return (
     <section className="il-about il-container" id="sobre">
-      <div className="il-about-art">
-        <CreativeSculpture />
-        <div className="il-art-label">
-          <IlustreMark size={27} />
-          <span>
-            PENSAR DIFERENTE.
-            <br />
-            FAZER COM PROPÓSITO.
-          </span>
-        </div>
-        <span className="il-art-corner">↗</span>
-      </div>
+      <h2>Marketing e design <em>para empresas.</em></h2>
       <div className="il-about-copy">
-        <p className="il-kicker">01 / SOMOS A ILUSTRE</p>
-        <h2>
-          Ideias que conectam.
-          <br />
-          Marcas que <em>ficam.</em>
-        </h2>
         <p>
-          Somos uma agência criativa para marcas que querem se expressar com
-          clareza, personalidade e intenção.
+          De Nova Serrana, a Ilustre cria identidades visuais, campanhas
+          e sites para empresas que querem apresentar melhor seus produtos
+          e ganhar presença.
         </p>
-        <p>
-          Combinamos estratégia, design e conteúdo para transformar o que sua
-          empresa tem de único em uma presença que faz sentido para as pessoas.
-        </p>
-        <div className="il-about-principles">
-          <span>
-            <Check size={14} />
-            Escuta antes da ideia.
-          </span>
-          <span>
-            <Check size={14} />
-            Criatividade com direção.
-          </span>
-          <span>
-            <Check size={14} />
-            Um olhar para o todo.
-          </span>
-        </div>
         <a href="#contato" className="il-text-link">
-          Vamos pensar no seu próximo passo <ArrowUpRight size={18} />
+          Converse com a Ilustre <ArrowUpRight size={18} />
         </a>
       </div>
     </section>
@@ -87,7 +36,6 @@ const services = [
     intro: "Antes de aparecer, saber por quê.",
     text: "Clareza para escolher o caminho. Diagnóstico, posicionamento e planejamento de comunicação conectados ao momento da sua empresa.",
     tags: ["Posicionamento", "Planejamento", "Voz da marca"],
-    art: "strategy",
   },
   {
     n: "02",
@@ -96,7 +44,6 @@ const services = [
     intro: "Uma presença que é só sua.",
     text: "Uma linguagem visual para traduzir a essência da marca em identidades, sistemas gráficos e materiais que conversam entre si.",
     tags: ["Identidade visual", "Direção de arte", "Design"],
-    art: "identity",
   },
   {
     n: "03",
@@ -105,7 +52,6 @@ const services = [
     intro: "Sua marca na conversa certa.",
     text: "Conteúdo, campanhas e planejamento editorial para aproximar sua marca das pessoas com consistência e personalidade.",
     tags: ["Redes sociais", "Conteúdo", "Campanhas"],
-    art: "content",
   },
   {
     n: "04",
@@ -114,7 +60,6 @@ const services = [
     intro: "Da primeira visita à conexão.",
     text: "Sites e interfaces que apresentam sua empresa com clareza e facilitam o próximo passo do seu público.",
     tags: ["Sites", "Interfaces", "Experiência"],
-    art: "digital",
   },
 ];
 export function AgencyServices() {
@@ -138,40 +83,10 @@ export function AgencyServices() {
         </div>
         <div className="il-service-grid">
           {services.map((item) => (
-            <article className={"il-service-card " + item.art} key={item.n}>
-              <div className="il-service-art" aria-hidden="true">
-                {item.art === "strategy" ? (
-                  <CreativeSculpture variant="orange" />
-                ) : item.art === "identity" ? (
-                  <>
-                    <span className="il-art-type">Aa</span>
-                    <span className="il-type-dot" />
-                  </>
-                ) : item.art === "content" ? (
-                  <>
-                    <span className="il-content-bubble">
-                      oi<span>!</span>
-                    </span>
-                    <IlustreMark className="il-content-mark" size={100} />
-                  </>
-                ) : (
-                  <>
-                    <div className="il-browser-art">
-                      <span>● ● ●</span>
-                      <strong>
-                        Boas
-                        <br />
-                        <em>conexões.</em>
-                      </strong>
-                      <i>↗</i>
-                    </div>
-                    <span className="il-digital-orb" />
-                  </>
-                )}
-              </div>
+            <article className="il-service-card" key={item.n}>
               <details>
                 <summary>
-                  <span className="il-service-number">{item.n}</span>
+                  <span className="il-service-icon"><item.icon size={22} aria-hidden="true" /></span>
                   <div>
                     <h3>{item.title}</h3>
                     <p>{item.intro}</p>
