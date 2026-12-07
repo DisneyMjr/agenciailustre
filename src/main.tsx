@@ -3,7 +3,6 @@ import { Meetings, Editorial, PublicBooking } from "./planning";
 import { useAgencyMotion } from "./agency-motion";
 import { IlustreFilm } from "./ilustre-film";
 import {
-  AgencyHero,
   AgencyAbout,
   AgencyServices,
   AgencyProcess,
@@ -326,19 +325,6 @@ function Website() {
       </header>
       <main id="conteudo">
         <IlustreFilm />
-        <AgencyHero />
-        <div className="il-ribbon" aria-hidden="true">
-          <span>ESTRATÉGIA</span>
-          <IlustreMark />
-          <span>CRIATIVIDADE</span>
-          <IlustreMark />
-          <span>PUBLICIDADE</span>
-          <IlustreMark />
-          <span>CONEXÃO</span>
-          <IlustreMark />
-          <span>ILUSTRE</span>
-          <IlustreMark />
-        </div>
         <AgencyAbout />
         <AgencyServices />
         <PortfolioGallery request={api} />
@@ -361,44 +347,6 @@ function Website() {
               <a className="button pale" href="/portal">
                 Acessar meu espaço <ArrowUpRight size={20} />
               </a>
-            </div>
-            <div
-              className="portal-illustration"
-              aria-label="Ilustração do portal, sem dados reais"
-            >
-              <div className="illustration-top">
-                <IlustreMark size={22} />
-                <span>SEU ESPAÇO ILUSTRE</span>
-                <span className="tiny-dot" />
-              </div>
-              <small>DO PLANO À ENTREGA</small>
-              <h3>Clareza em cada etapa.</h3>
-              <div className="illustration-item">
-                <span className="round-icon">
-                  <Check size={17} />
-                </span>
-                <div>
-                  Estratégia alinhada<small>Um ponto de partida em comum</small>
-                </div>
-              </div>
-              <div className="illustration-item">
-                <span className="round-icon">
-                  <Pencil size={17} />
-                </span>
-                <div>
-                  Criação em movimento<small>Ideias ganhando forma</small>
-                </div>
-              </div>
-              <div className="illustration-item">
-                <span className="round-icon">
-                  <ArrowUpRight size={17} />
-                </span>
-                <div>
-                  Próximos passos visíveis
-                  <small>O projeto sempre por perto</small>
-                </div>
-              </div>
-              <p className="illustration-note">ILUSTRAÇÃO DO PROCESSO</p>
             </div>
           </div>
         </section>

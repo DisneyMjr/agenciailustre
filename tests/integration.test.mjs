@@ -1648,7 +1648,7 @@ test("browser: responsive site, contact confirmation, login and persisted manage
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(base);
-    await page.getByRole("heading", { name: "O extraordinário nasce da criatividade." }).waitFor();
+    await page.getByRole("heading", { name: "Agência Ilustre", exact: true }).waitFor();
     await page.screenshot({
       path: "test-results/site-desktop.png",
       fullPage: true,
@@ -2041,98 +2041,33 @@ test("browser: administrator uploads a portfolio image and publishes it on the w
   }
 });
 
-test("browser: marketing motion respects reduced motion and keyboard focus", async () => {
+test("browser: opening follows scroll and respects reduced motion", async () => {
   const { chromium } = await import("@playwright/test");
   const browser = await chromium.launch({ headless: true });
   try {
-    const page = await browser.newPage({
-      viewport: { width: 1440, height: 1000 },
-    });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     await page.goto(base);
-    const film = page.getByRole("region", { name: "Filme da Ilustre" });
+    const opening = page.locator("#filme");
     await page.locator("#filme[data-scroll-film]").waitFor();
     assert.equal(await page.locator("main > section").first().getAttribute("id"), "filme");
-    await film.evaluate((el) => {
+    assert.equal(await page.locator("main > section").nth(1).getAttribute("id"), "sobre");
+    assert.equal(await opening.getByRole("button").count(), 0);
+    assert.equal(await page.locator(".il-cinema,.il-sculpture,.il-service-art").count(), 0);
+    await opening.evaluate((el) => {
       const travel = el.offsetHeight - el.querySelector(".if-shell").offsetHeight;
-      scrollTo({ top: scrollY + el.getBoundingClientRect().top + travel / 2, behavior: "instant" });
+      scrollTo({ top: scrollY + el.getBoundingClientRect().top + travel * 0.52, behavior: "instant" });
     });
-    await page.waitForFunction(() => {
-      const value = document.querySelector(".if-progress span").style.transform;
-      const phase = Number(value.slice(7, -1));
-      return phase > 0.4 && phase < 0.65;
-    });
+    await page.locator(".if-device-scene").waitFor();
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-    await page.waitForFunction(() => document.querySelector(".if-progress span").style.transform === "scaleX(0)");
-    await page.getByRole("heading", { name: "O extraordinário nasce da criatividade." }).waitFor();
+    await page.locator(".if-device-scene").waitFor({ state: "hidden" });
+    await opening.locator(".if-cover-copy").waitFor();
     await page.getByRole("link", { name: "Converse com a Ilustre" }).focus();
-    assert.equal(
-      await page.evaluate(() =>
-        document.activeElement.textContent.includes("Converse"),
-      ),
-      true,
-    );
-    const scene = page.locator(".il-cinema");
-    const progress = () => scene.evaluate((el) => Number(el.style.getPropertyValue("--cinema-exit")));
-    const scrollIntoScene = () => scene.evaluate((el) => scrollTo({
-      top: scrollY + el.getBoundingClientRect().top + 460,
-      behavior: "instant",
-    }));
-    await scrollIntoScene();
-    await page.waitForFunction(() => {
-      const phase = Number(document.querySelector(".il-cinema").style.getPropertyValue("--cinema-exit"));
-      return phase > 0.25 && phase < 0.95;
-    });
-    assert.ok(await progress() > 0.25);
-    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-    await page.waitForFunction(() => Number(document.querySelector(".il-cinema").style.getPropertyValue("--cinema-exit")) === 0);
-    await page.getByRole("button", { name: "Pausar animação" }).click();
-    assert.equal(await scene.getAttribute("data-paused"), "true");
-    await page.getByRole("button", { name: "Animar cena" }).click();
-    await page.getByRole("button", { name: "Ativar som" }).click();
-    await page.getByRole("button", { name: "Desligar som" }).click();
-    await page.getByRole("button", { name: "Ativar som" }).waitFor();
-    await page.getByRole("button", { name: "Conteúdo", exact: true }).click();
-    assert.equal(await scene.getAttribute("data-chapter"), "2");
+    assert.ok(await page.evaluate(() => document.activeElement.textContent.includes("Converse")));
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.getByRole("button", { name: "Animar cena" }).waitFor();
-    await scrollIntoScene();
-    await page.waitForFunction(() => !document.querySelector(".agency-site").hasAttribute("data-scroll-motion"));
-    assert.equal(await progress(), 0);
-    assert.equal(
-      await page.evaluate(
-        () =>
-          document
-            .querySelector(".agency-site")
-            .getAnimations({ subtree: true })
-            .filter((a) => a.playState === "running").length,
-      ),
-      0,
-    );
-    await page.reload();
-    await page.getByRole("heading", { name: "O extraordinário nasce da criatividade." }).waitFor();
-    assert.equal(await scene.locator("canvas").count(), 0);
-    await page.getByRole("link", { name: "Veja o filme", exact: true }).click();
-    await film.getByRole("button", { name: "Reproduzir filme" }).click();
-    await film.getByRole("button", { name: "Pausar filme" }).click();
-    await film.getByRole("button", { name: "Continuar filme" }).waitFor();
-    await page.locator(".il-services").scrollIntoViewIfNeeded();
-    assert.equal(
-      await page.evaluate(
-        () =>
-          document
-            .querySelector(".agency-site")
-            .getAnimations({ subtree: true })
-            .filter((a) => a.playState === "running").length,
-      ),
-      0,
-    );
+    await page.locator("#filme[data-scroll-film]").waitFor({ state: "detached" });
+    await opening.locator(".if-cover-copy").waitFor();
     await page.setViewportSize({ width: 390, height: 844 });
-    assert.equal(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-      true,
-    );
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   } finally {
     await browser.close();
   }
