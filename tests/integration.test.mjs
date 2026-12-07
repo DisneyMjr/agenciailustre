@@ -2178,6 +2178,16 @@ test("browser: opening follows scroll and respects reduced motion", async () => 
   const browser = await chromium.launch({ headless: true, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=document-user-activation-required"] });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    await page.addInitScript(() => {
+      const resume = AudioContext.prototype.resume;
+      AudioContext.prototype.resume = function () {
+        // Browser profiles differ in autoplay permission. Force a pending attempt
+        // before the first gesture, then use the real audio implementation.
+        return navigator.userActivation.hasBeenActive
+          ? resume.call(this)
+          : new Promise(() => {});
+      };
+    });
     await page.goto(base);
     const opening = page.locator("#filme");
     assert.equal(await page.locator("main > section").first().getAttribute("class"), "ix-hero");
