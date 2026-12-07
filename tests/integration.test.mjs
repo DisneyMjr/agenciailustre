@@ -2093,6 +2093,11 @@ test("browser: marketing motion respects reduced motion and keyboard focus", asy
     await page.reload();
     await page.getByRole("heading", { name: "O extraordinário nasce da criatividade." }).waitFor();
     assert.equal(await scene.locator("canvas").count(), 0);
+    await page.getByRole("link", { name: "Veja o filme", exact: true }).click();
+    const film = page.getByRole("region", { name: "Filme da Ilustre" });
+    await film.getByRole("button", { name: "Reproduzir filme" }).click();
+    await film.getByRole("button", { name: "Pausar filme" }).click();
+    await film.getByRole("button", { name: "Continuar filme" }).waitFor();
     await page.locator(".il-services").scrollIntoViewIfNeeded();
     assert.equal(
       await page.evaluate(

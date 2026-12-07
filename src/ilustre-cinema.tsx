@@ -190,8 +190,8 @@ export function IlustreCinema() {
             <a className="il-cinema-primary" href="#contato">
               Converse com a Ilustre <ArrowUpRight size={19} aria-hidden="true" />
             </a>
-            <a className="il-cinema-work" href="#trabalhos">
-              Veja nossos trabalhos <ArrowDownRight size={17} aria-hidden="true" />
+            <a className="il-cinema-work" href="#filme">
+              Veja o filme <ArrowDownRight size={17} aria-hidden="true" />
             </a>
           </div>
         </div>

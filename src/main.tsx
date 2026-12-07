@@ -1,6 +1,7 @@
 import { ProjectArt } from "./project-art";
 import { Meetings, Editorial, PublicBooking } from "./planning";
 import { useAgencyMotion } from "./agency-motion";
+import { IlustreFilm } from "./ilustre-film";
 import {
   AgencyHero,
   AgencyAbout,
@@ -337,6 +338,7 @@ function Website() {
           <span>ILUSTRE</span>
           <IlustreMark />
         </div>
+        <IlustreFilm />
         <AgencyAbout />
         <AgencyServices />
         <PortfolioGallery request={api} />
