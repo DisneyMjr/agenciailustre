@@ -68,8 +68,8 @@ export function IlustreFilm() {
             .from(".if-signature p", { opacity: 0, y: 14, duration: at(1.9) }, at(23.1))
             .to({}, { duration: at(4) }, at(28));
           film.progress(0).pause();
+          if (signal.current === "play" && visible && !document.hidden) film.play();
         }, frame);
-        if (signal.current === "play" && visible && !document.hidden) movie.current?.play();
       } catch {
         if (mounted) change("idle");
       } finally {
