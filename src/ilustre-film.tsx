@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Check, Layers, Pause, Play, RotateCcw } from "lucide-react";
+import { ArrowDown, Check, Layers, Pause, Play, RotateCcw } from "lucide-react";
 import type { gsap as gsapType } from "gsap";
 import { IlustreMark } from "./brand-mark";
 import "./ilustre-film.css";
@@ -7,8 +7,11 @@ import "./ilustre-film.css";
 const BEAT = 60 / 128;
 const at = (beats: number) => beats * BEAT;
 const tiles = Array.from({ length: 12 }, (_, index) => index);
+const SCRUB_VIEWPORT = "(min-width: 960px) and (min-height: 650px) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 
 export function IlustreFilm() {
+  const opening = useRef<HTMLElement>(null);
+  const shell = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const progress = useRef<HTMLSpanElement>(null);
   const movie = useRef<ReturnType<typeof gsapType.timeline> | null>(null);
@@ -18,14 +21,22 @@ export function IlustreFilm() {
   useEffect(() => {
     const frame = stage.current;
     const line = progress.current;
-    if (!frame || !line) return;
+    const region = opening.current;
+    const panel = shell.current;
+    if (!frame || !line || !region || !panel) return;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const scrollMode = matchMedia(SCRUB_VIEWPORT);
     let animation: ReturnType<typeof gsapType.context> | undefined;
     let mounted = true;
     let loading = false;
     let visible = false;
     let autoStarted = false;
     let resumeInView = false;
+    let manual = false;
+    let scrollFrame = 0;
+    let last = 0;
+    let target = 0;
+    let shown = 0;
     const change = (state: typeof signal.current) => {
       signal.current = state;
       setMode(state);
@@ -42,13 +53,12 @@ export function IlustreFilm() {
             paused: true,
             defaults: { ease: "power3.inOut" },
             onUpdate: () => { line.style.transform = `scaleX(${film.progress()})`; },
-            onComplete: () => change("ended"),
+            onComplete: () => { if (signal.current === "play") change("ended"); },
           });
           movie.current = film;
           film
             .set(".if-cover-copy, .if-cover-mark", { autoAlpha: 1 }, 0)
-            .set(".if-word", { yPercent: 104 }, 0)
-            .to(".if-word", { yPercent: 0, duration: at(1.5), stagger: at(0.65), ease: "power4.out" }, at(0.15))
+            .from(".if-word", { yPercent: 16, opacity: 0.7, immediateRender: false, duration: at(1.5), stagger: at(0.65), ease: "power4.out" }, at(0.15))
             .from(".if-cover-mark", { scale: 0.65, rotate: -21, duration: at(3) }, at(0.1))
             .to(".if-cover-copy", { autoAlpha: 0, scale: 1.08, duration: at(1.45) }, at(4.5))
             .to(".if-cover-mark", { scale: 2.9, autoAlpha: 0, duration: at(1.65) }, at(4.4))
@@ -70,6 +80,7 @@ export function IlustreFilm() {
             .to({}, { duration: at(4) }, at(28));
           film.progress(0).pause();
           if (signal.current === "play" && visible && !document.hidden) film.play();
+          else seekOnScroll();
         }, frame);
       } catch {
         if (mounted) change("idle");
@@ -78,6 +89,38 @@ export function IlustreFilm() {
       }
     };
 
+    const advance = (now: number) => {
+      scrollFrame = 0;
+      if (!scrollMode.matches || manual || document.hidden || !movie.current) {
+        last = 0;
+        return;
+      }
+      const elapsed = last ? Math.min(now - last, 50) : 16;
+      last = now;
+      const delta = target - shown;
+      shown = Math.abs(delta) < 0.0012 ? target : shown + delta * (1 - Math.exp(-elapsed / 100));
+      movie.current.progress(shown, true);
+      line.style.transform = `scaleX(${shown})`;
+      if (shown !== target) scrollFrame = requestAnimationFrame(advance);
+      else last = 0;
+    };
+    const seekOnScroll = () => {
+      if (!scrollMode.matches || manual || document.hidden || !movie.current) return;
+      const travel = region.offsetHeight - panel.offsetHeight;
+      const start = Math.min(28, innerHeight * 0.035);
+      target = Math.min(1, Math.max(0, (start - region.getBoundingClientRect().top) / Math.max(1, travel - start)));
+      if (!scrollFrame && Math.abs(target - shown) > 0.0001) scrollFrame = requestAnimationFrame(advance);
+    };
+    const useScrollMode = () => {
+      region.toggleAttribute("data-scroll-film", scrollMode.matches);
+      if (scrollMode.matches && !manual) {
+        movie.current?.pause();
+        if (signal.current !== "idle") change("idle");
+        shown = movie.current?.progress() ?? 0;
+        if (visible) void prepare();
+        seekOnScroll();
+      }
+    };
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (!visible) {
@@ -86,6 +129,11 @@ export function IlustreFilm() {
           resumeInView = true;
           change("pause");
         }
+        return;
+      }
+      if (scrollMode.matches && !manual) {
+        void prepare();
+        seekOnScroll();
         return;
       }
       if (entry.intersectionRatio < 0.5 || (autoStarted && !resumeInView) || media.matches || document.hidden) return;
@@ -97,13 +145,16 @@ export function IlustreFilm() {
     }, { threshold: [0, 0.5] });
     observer.observe(frame);
     const onCommand = () => {
+      manual = true;
+      cancelAnimationFrame(scrollFrame);
+      scrollFrame = 0;
       autoStarted = true;
       resumeInView = false;
       if (signal.current === "play") {
         movie.current?.pause();
         change("pause");
       } else if (movie.current) {
-        if (signal.current === "ended") movie.current.restart();
+        if (signal.current === "ended" || signal.current === "idle") movie.current.restart();
         else movie.current.play();
         change("play");
       } else {
@@ -117,7 +168,10 @@ export function IlustreFilm() {
       movie.current?.pause();
       change("pause");
     };
-    const onHidden = () => { if (document.hidden) stop(); };
+    const onHidden = () => {
+      if (document.hidden) stop();
+      else seekOnScroll();
+    };
     const onPreference = () => {
       if (!media.matches) return;
       resumeInView = false;
@@ -126,23 +180,32 @@ export function IlustreFilm() {
     frame.addEventListener("ilustre:film-toggle", onCommand);
     document.addEventListener("visibilitychange", onHidden);
     media.addEventListener("change", onPreference);
+    scrollMode.addEventListener("change", useScrollMode);
+    window.addEventListener("scroll", seekOnScroll, { passive: true });
+    window.addEventListener("resize", seekOnScroll, { passive: true });
+    useScrollMode();
     return () => {
       mounted = false;
       observer.disconnect();
+      cancelAnimationFrame(scrollFrame);
       animation?.revert();
       movie.current = null;
       frame.removeEventListener("ilustre:film-toggle", onCommand);
       document.removeEventListener("visibilitychange", onHidden);
       media.removeEventListener("change", onPreference);
+      scrollMode.removeEventListener("change", useScrollMode);
+      window.removeEventListener("scroll", seekOnScroll);
+      window.removeEventListener("resize", seekOnScroll);
     };
   }, []);
 
   return (
-    <section className="il-film" aria-labelledby="il-filme" id="filme">
-      <div className="if-shell">
+    <section className="il-film" aria-labelledby="il-filme" id="filme" ref={opening}>
+      <div className="if-shell" ref={shell}>
         <div className="if-head">
           <h2 id="il-filme">Filme da Ilustre</h2>
-          <a href="#trabalhos">Veja nossos trabalhos <ArrowUpRight size={16} aria-hidden="true" /></a>
+          <p>Da primeira faísca à ideia em movimento.</p>
+          <a className="if-skip" href="#inicio-agencia">Conheça a agência <ArrowDown size={17} aria-hidden="true" /></a>
         </div>
         <div className="if-controls">
           <button type="button" onClick={() => stage.current?.dispatchEvent(new Event("ilustre:film-toggle"))}>
@@ -150,6 +213,7 @@ export function IlustreFilm() {
             {mode === "play" ? "Pausar filme" : mode === "ended" ? "Rever filme" : mode === "pause" ? "Continuar filme" : "Reproduzir filme"}
           </button>
           <div className="if-progress" aria-hidden="true"><span ref={progress} /></div>
+          <span className="if-scroll-hint">Role para avançar <ArrowDown size={14} aria-hidden="true" /></span>
         </div>
         <div className="if-stage" ref={stage}>
           <div className="if-visual" aria-hidden="true">

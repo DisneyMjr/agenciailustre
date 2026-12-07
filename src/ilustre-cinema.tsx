@@ -168,7 +168,7 @@ export function IlustreCinema() {
   }
 
   return (
-    <section className="il-cinema" ref={root} data-paused={paused}
+    <section className="il-cinema" id="inicio-agencia" ref={root} data-paused={paused}
       data-chapter={selected} aria-labelledby="il-hero-title">
       <div className="il-cinema-art" aria-hidden="true">
         <div className="il-cinema-halo" />

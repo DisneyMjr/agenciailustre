@@ -2049,6 +2049,20 @@ test("browser: marketing motion respects reduced motion and keyboard focus", asy
       viewport: { width: 1440, height: 1000 },
     });
     await page.goto(base);
+    const film = page.getByRole("region", { name: "Filme da Ilustre" });
+    await page.locator("#filme[data-scroll-film]").waitFor();
+    assert.equal(await page.locator("main > section").first().getAttribute("id"), "filme");
+    await film.evaluate((el) => {
+      const travel = el.offsetHeight - el.querySelector(".if-shell").offsetHeight;
+      scrollTo({ top: scrollY + el.getBoundingClientRect().top + travel / 2, behavior: "instant" });
+    });
+    await page.waitForFunction(() => {
+      const value = document.querySelector(".if-progress span").style.transform;
+      const phase = Number(value.slice(7, -1));
+      return phase > 0.4 && phase < 0.65;
+    });
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await page.waitForFunction(() => document.querySelector(".if-progress span").style.transform === "scaleX(0)");
     await page.getByRole("heading", { name: "O extraordinário nasce da criatividade." }).waitFor();
     await page.getByRole("link", { name: "Converse com a Ilustre" }).focus();
     assert.equal(
@@ -2059,7 +2073,11 @@ test("browser: marketing motion respects reduced motion and keyboard focus", asy
     );
     const scene = page.locator(".il-cinema");
     const progress = () => scene.evaluate((el) => Number(el.style.getPropertyValue("--cinema-exit")));
-    await page.evaluate(() => scrollTo({ top: 460, behavior: "instant" }));
+    const scrollIntoScene = () => scene.evaluate((el) => scrollTo({
+      top: scrollY + el.getBoundingClientRect().top + 460,
+      behavior: "instant",
+    }));
+    await scrollIntoScene();
     await page.waitForFunction(() => {
       const phase = Number(document.querySelector(".il-cinema").style.getPropertyValue("--cinema-exit"));
       return phase > 0.25 && phase < 0.95;
@@ -2077,7 +2095,7 @@ test("browser: marketing motion respects reduced motion and keyboard focus", asy
     assert.equal(await scene.getAttribute("data-chapter"), "2");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.getByRole("button", { name: "Animar cena" }).waitFor();
-    await page.evaluate(() => scrollTo({ top: 460, behavior: "instant" }));
+    await scrollIntoScene();
     await page.waitForFunction(() => !document.querySelector(".agency-site").hasAttribute("data-scroll-motion"));
     assert.equal(await progress(), 0);
     assert.equal(
@@ -2094,7 +2112,6 @@ test("browser: marketing motion respects reduced motion and keyboard focus", asy
     await page.getByRole("heading", { name: "O extraordinário nasce da criatividade." }).waitFor();
     assert.equal(await scene.locator("canvas").count(), 0);
     await page.getByRole("link", { name: "Veja o filme", exact: true }).click();
-    const film = page.getByRole("region", { name: "Filme da Ilustre" });
     await film.getByRole("button", { name: "Reproduzir filme" }).click();
     await film.getByRole("button", { name: "Pausar filme" }).click();
     await film.getByRole("button", { name: "Continuar filme" }).waitFor();
