@@ -40,8 +40,6 @@
 .ix-intro a:hover, .ix-bottom a:hover, .ix-bottom button:hover { color: #c8a8ff; }
 .ix-bottom { display: flex; align-items: center; gap: .75rem; justify-content: space-between; margin-top: clamp(3rem, 12vh, 8rem); }
 .ix-bottom a, .ix-bottom button { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; gap: .7rem; background: transparent; color: #f7f0ed; border: 0; cursor: pointer; }
-.ix-beat { width: 10px; height: 10px; border-radius: 50%; background: #c8a8ff; opacity: .42; }
-.ix-bottom button[aria-pressed="true"] .ix-beat { opacity: calc(.55 + .45 * var(--ix-pulse)); transform: scale(calc(1 + .75 * var(--ix-pulse))); }
 .ix-clients { padding-block: clamp(54px, 9vw, 120px); }
 .ix-clients h2 { margin: 0 0 1.5rem; font-size: clamp(2.05rem, 4.5vw, 5rem); letter-spacing: -.065em; }
 .ix-clients ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(164px, 46%), 1fr)); list-style: none; margin: 0; padding: 0; border-top: 1px solid #83759160; }
@@ -58,7 +56,4 @@
   .ix-kicker { font-size: .65rem; margin-bottom: 14px; }
   .ix-intro { margin-top: 24px; }
   .ix-bottom { margin-top: 34px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ix-bottom button[aria-pressed="true"] .ix-beat { transform: none; opacity: 1; }
 }

@@ -10,7 +10,7 @@ try {
   const response = await page.goto(base);
   if (response.status() !== 200) throw Error("Site unavailable");
   await page.getByRole("heading", { name: "Agência Ilustre. Marketing que ganha forma.", exact: true }).waitFor();
-  await page.getByRole("button", { name: "Ouvir trilha" }).waitFor();
+  if (await page.getByRole("button", { name: "Ouvir trilha" }).count()) throw Error("Unexpected play button");
   await page.screenshot({
     path: "test-results/public-site.png",
     fullPage: true,

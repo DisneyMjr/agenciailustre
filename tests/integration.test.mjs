@@ -324,7 +324,7 @@ test("browser: administrator publishes and restores the home soundtrack", async 
   for (let i = 0; i < 8000; i++) wav.writeInt16LE(Math.round(Math.sin(i * Math.PI / 50) * 9000), 44 + i * 2);
 
   const { chromium } = await import("@playwright/test");
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, args: ['--autoplay-policy=no-user-gesture-required'] });
   try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const [name, value] = adminCookie.split("=");
@@ -346,11 +346,10 @@ test("browser: administrator publishes and restores the home soundtrack", async 
     assert.equal((await fetch(base + track.url, { headers: { Range: "bytes=999999-" } })).status, 416);
 
     const home = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    await home.goto(base);
     const media = home.waitForResponse(response => response.url().endsWith(track.url) && response.ok());
-    await home.getByRole("button", { name: "Ouvir trilha" }).click();
+    await home.goto(base);
     await media;
-    await home.getByRole("button", { name: "Pausar trilha" }).click();
+    await home.getByRole("button", { name: "Silenciar trilha" }).click();
     await home.close();
 
     await admin.getByRole("button", { name: "Restaurar trilha original" }).click();
@@ -2176,7 +2175,7 @@ test("browser: creates a client logo in React Admin and displays it publicly", a
 
 test("browser: opening follows scroll and respects reduced motion", async () => {
   const { chromium } = await import("@playwright/test");
-  const browser = await chromium.launch({ headless: true, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const browser = await chromium.launch({ headless: true, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=document-user-activation-required"] });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     await page.goto(base);
@@ -2185,8 +2184,11 @@ test("browser: opening follows scroll and respects reduced motion", async () => 
     await page.locator(".ix-hero[data-cinematic-motion]").waitFor();
     await page.locator(".ix-stage[data-webgl] canvas").waitFor();
     await page.screenshot({ path: "test-results/ilustre-hero-desktop.jpg", quality: 70, animations: "disabled" });
-    await page.getByRole("button", { name: "Ouvir trilha" }).click();
-    await page.getByRole("button", { name: "Pausar trilha" }).click();
+    const mute = page.getByRole("button", { name: "Silenciar trilha" });
+    assert.equal(await mute.count(), 0);
+    await page.getByRole("heading", { name: "Agência Ilustre. Marketing que ganha forma." }).click();
+    await mute.click();
+    await mute.waitFor({ state: "detached" });
     assert.equal(await page.locator("main > section").nth(1).getAttribute("id"), "sobre");
     await opening.locator(".if-stage").scrollIntoViewIfNeeded();
     await page.locator("#filme[data-scroll-film]").waitFor();

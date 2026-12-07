@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUpRight, Volume2, VolumeX } from "lucide-react";
+import { ArrowDown, ArrowUpRight, VolumeX } from "lucide-react";
 import type { UploadedTrack } from "./home-soundtrack";
 import { startIlustreSound, startUploadedSound } from "./ilustre-sound";
 import "./ilustre-experience.css";
@@ -10,24 +10,69 @@ export function IlustreExperience() {
   const hero = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const audio = useRef<Sound | null>(null);
-  const live = useRef(false);
+  const silenced = useRef(false);
   const [playing, setPlaying] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [audioError, setAudioError] = useState(false);
-  const [track, setTrack] = useState<UploadedTrack | null>(null);
-  const [trackReady, setTrackReady] = useState(false);
 
   useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/home-soundtrack", { signal: controller.signal })
-      .then(async response => { if (response.ok) setTrack((await response.json() as { track: UploadedTrack | null }).track); })
+    const page = new AbortController();
+    let track: UploadedTrack | null = null;
+    let ready = false;
+    let attempt: AbortController | null = null;
+    let startingOnGesture = false;
+
+    function begin(gesture: boolean) {
+      if (!ready || page.signal.aborted || silenced.current || audio.current ||
+          (attempt && (!gesture || startingOnGesture))) return;
+      attempt?.abort();
+      const request = new AbortController();
+      attempt = request;
+      startingOnGesture = gesture;
+      const onMediaError = () => {
+        audio.current?.stop();
+        audio.current = null;
+        track = null;
+        setPlaying(false);
+        begin(false);
+      };
+      const start = track
+        ? startUploadedSound(track.url, onMediaError, request.signal)
+        : startIlustreSound(request.signal);
+      void start.then(sound => {
+        if (request.signal.aborted || page.signal.aborted) { sound.stop(); return; }
+        audio.current = sound;
+        setPlaying(true);
+      }).catch(error => {
+        if (request.signal.aborted || page.signal.aborted || !track || error?.name === "NotAllowedError") return;
+        track = null;
+        attempt = null;
+        begin(false);
+      }).finally(() => {
+        if (attempt === request) attempt = null;
+      });
+    }
+
+    const onClick = () => begin(true);
+    const onKey = (event: KeyboardEvent) => {
+      if (!event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey) begin(true);
+    };
+    document.addEventListener("click", onClick, { capture: true, signal: page.signal });
+    document.addEventListener("keydown", onKey, { capture: true, signal: page.signal });
+    fetch("/api/home-soundtrack", { signal: page.signal })
+      .then(async response => { if (response.ok) track = (await response.json() as { track: UploadedTrack | null }).track; })
       .catch(() => {})
-      .finally(() => { if (!controller.signal.aborted) setTrackReady(true); });
-    return () => controller.abort();
+      .finally(() => {
+        ready = true;
+        begin(false);
+      });
+    return () => {
+      page.abort();
+      attempt?.abort();
+      audio.current?.stop();
+      audio.current = null;
+    };
   }, []);
 
   useEffect(() => {
-    live.current = true;
     const root = hero.current!;
     const host = stage.current!;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -98,43 +143,17 @@ export function IlustreExperience() {
     update();
     motion.addEventListener("change", update);
     return () => {
-      live.current = false;
       generation++;
       cleanup?.();
       motion.removeEventListener("change", update);
-      audio.current?.stop();
-      audio.current = null;
     };
   }, []);
 
-  function fallbackAfterAudioError() {
-    if (!live.current) return;
+  function silence() {
+    silenced.current = true;
     audio.current?.stop();
     audio.current = null;
     setPlaying(false);
-    setAudioError(true);
-    if (track) setTrack(null);
-  }
-
-  async function toggleSound() {
-    if (audio.current) {
-      audio.current.stop();
-      audio.current = null;
-      setPlaying(false);
-      return;
-    }
-    setPending(true);
-    setAudioError(false);
-    try {
-      const sound = track ? await startUploadedSound(track.url, fallbackAfterAudioError) : await startIlustreSound();
-      if (!live.current) { sound.stop(); return; }
-      audio.current = sound;
-      setPlaying(true);
-    } catch {
-      fallbackAfterAudioError();
-    } finally {
-      if (live.current) setPending(false);
-    }
   }
 
   return (
@@ -154,12 +173,9 @@ export function IlustreExperience() {
         </div>
         <div className="ix-bottom">
           <a href="#sobre" aria-label="Conhecer a agência"><ArrowDown size={20} /></a>
-          <button type="button" onClick={toggleSound} disabled={pending || !trackReady} aria-pressed={playing}>
-            {playing ? <Volume2 size={18} /> : <VolumeX size={18} />}
-            {playing ? "Pausar trilha" : "Ouvir trilha"}
-            <span className="ix-beat" aria-hidden="true" />
-          </button>
-          {audioError && <span role="status">O navegador não iniciou a trilha.</span>}
+          {playing && <button type="button" onClick={silence} className="ix-silence">
+            <VolumeX size={18} /> Silenciar trilha
+          </button>}
         </div>
       </div>
     </section>

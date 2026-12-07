@@ -1,12 +1,25 @@
 // Original 124 BPM pattern. The visual pulse reads the same clock as the sound.
 const beatSeconds = 60 / 124;
 
-export async function startIlustreSound() {
+async function awaitStart(start: Promise<unknown>, signal: AbortSignal) {
+  signal.throwIfAborted();
+  let abort: () => void = () => {};
+  try {
+    await Promise.race([start, new Promise<never>((_, reject) => {
+      abort = () => reject(signal.reason);
+      signal.addEventListener("abort", abort, { once: true });
+    })]);
+  } finally {
+    signal.removeEventListener("abort", abort);
+  }
+}
+
+export async function startIlustreSound(signal: AbortSignal) {
   const context = new AudioContext();
   const master = context.createGain();
   master.gain.value = 0.34;
   master.connect(context.destination);
-  try { await context.resume(); } catch (error) {
+  try { await awaitStart(context.resume(), signal); } catch (error) {
     await context.close();
     throw error;
   }
@@ -78,7 +91,7 @@ export async function startIlustreSound() {
   };
 }
 
-export async function startUploadedSound(url: string, onError: () => void) {
+export async function startUploadedSound(url: string, onError: () => void, signal: AbortSignal) {
   const context = new AudioContext();
   const player = new Audio(url);
   player.loop = true;
@@ -100,7 +113,7 @@ export async function startUploadedSound(url: string, onError: () => void) {
   }
 
   try {
-    await Promise.all([context.resume(), player.play()]);
+    await awaitStart(Promise.all([context.resume(), player.play()]), signal);
   } catch (error) {
     stop();
     throw error;
