@@ -18,8 +18,9 @@ import {
 } from "./security";
 import { dashboardSummary } from "./summary";
 import { configured, syncContact, MauticEnv } from "./mautic";
+import { clientLogosRoute, type ClientLogoEnv } from "./client-logos";
 import { portfolioRoute } from "./portfolio";
-interface Env extends MauticEnv, MaterialsEnv, ProjectArtEnv {
+interface Env extends MauticEnv, MaterialsEnv, ProjectArtEnv, ClientLogoEnv {
   DB: D1Database;
   ASSETS: Fetcher;
   BOOTSTRAP_TOKEN?: string;
@@ -144,6 +145,8 @@ async function api(req: Request, env: Env, ctx: ExecutionContext) {
   if (path === "/api/health" && method === "GET") return json({ ok: true });
   if (path === "/api/materials/google/callback" && method === "GET")
     return materialsCallback(req, env);
+  if (path === "/api/client-logos" || path.startsWith("/api/client-logos/"))
+    return clientLogosRoute(req, env, false, body, ctx);
   if (path.startsWith("/api/portfolio"))
     return (await portfolioRoute(req, env.DB, null, body))!;
   if (path.startsWith("/api/scheduling/")) {
@@ -229,6 +232,10 @@ async function api(req: Request, env: Env, ctx: ExecutionContext) {
   if (/^\/api\/materials(?:\/|$)/.test(path)) {
     if (method === "POST") await limit(env, `materials:${user.id}`, 60, 3600);
     return materialsRoute(req, env, user, body);
+  }
+  if (path === "/api/admin/client-logos" || path.startsWith("/api/admin/client-logos/")) {
+    if (user.role !== "admin") fail(403, "Acesso restrito à administração.");
+    return clientLogosRoute(req, env, true, body, ctx);
   }
   if (path.startsWith("/api/admin/portfolio"))
     return (await portfolioRoute(req, env.DB, user, body))!;

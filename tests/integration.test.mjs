@@ -1648,7 +1648,7 @@ test("browser: responsive site, contact confirmation, login and persisted manage
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(base);
-    await page.getByRole("heading", { name: "Agência Ilustre", exact: true }).waitFor();
+    await page.getByRole("heading", { name: "Agência Ilustre. Marketing que ganha forma.", exact: true }).waitFor();
     await page.screenshot({
       path: "test-results/site-desktop.png",
       fullPage: true,
@@ -2049,7 +2049,10 @@ test("browser: opening follows scroll and respects reduced motion", async () => 
     await page.goto(base);
     const opening = page.locator("#filme");
     await page.locator("#filme[data-scroll-film]").waitFor();
-    assert.equal(await page.locator("main > section").first().getAttribute("id"), "filme");
+    assert.equal(await page.locator("main > section").first().getAttribute("class"), "ix-hero");
+    await page.locator(".ix-hero[data-cinematic-motion]").waitFor();
+    await page.getByRole("button", { name: "Ouvir trilha" }).click();
+    await page.getByRole("button", { name: "Pausar trilha" }).click();
     assert.equal(await page.locator("main > section").nth(1).getAttribute("id"), "sobre");
     assert.equal(await opening.getByRole("button").count(), 0);
     assert.equal(await page.locator(".il-cinema,.il-sculpture,.il-service-art").count(), 0);
@@ -2058,13 +2061,14 @@ test("browser: opening follows scroll and respects reduced motion", async () => 
       scrollTo({ top: scrollY + el.getBoundingClientRect().top + travel * 0.52, behavior: "instant" });
     });
     await page.locator(".if-device-scene").waitFor();
-    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await opening.evaluate(el => scrollTo({ top: scrollY + el.getBoundingClientRect().top, behavior: "instant" }));
     await page.locator(".if-device-scene").waitFor({ state: "hidden" });
     await opening.locator(".if-cover-copy").waitFor();
     await page.getByRole("link", { name: "Converse com a Ilustre" }).focus();
     assert.ok(await page.evaluate(() => document.activeElement.textContent.includes("Converse")));
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.locator("#filme[data-scroll-film]").waitFor({ state: "detached" });
+    assert.equal(await page.locator(".ix-stage canvas").count(), 0);
     await opening.locator(".if-cover-copy").waitFor();
     await page.setViewportSize({ width: 390, height: 844 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -2404,4 +2408,37 @@ test("browser: upload PDF, draw signature and download a readable receipt", asyn
   } finally {
     await browser.close();
   }
+});
+
+test("client logos: administration, R2 images, ordered publication and draft privacy", async () => {
+  const path = "/admin/client-logos";
+  const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+XG0kAAAAASUVORK5CYII=";
+  assert.equal((await request(path)).status, 401);
+  for (const cookie of [clientCookie, teamCookie]) {
+    assert.equal((await request(path, { cookie })).status, 403);
+  }
+  const payload = { name: "Marca de teste", href: "https://example.com/", position: 20, visible: false, upload: png };
+  const create = data => request(path, { method: "POST", data, cookie: adminCookie });
+  assert.equal((await create({ ...payload, href: "http://example.com/" })).status, 400);
+  const draft = await create(payload);
+  assert.equal(draft.status, 201);
+  const draftImage = "/api/client-logos/" + draft.body.id + "/image";
+  assert.equal((await fetch(base + draftImage)).status, 404);
+  const privateImage = await fetch(base + draft.body.image, { headers: { Cookie: adminCookie } });
+  assert.equal(privateImage.headers.get("content-type"), "image/png");
+  const first = await create({ ...payload, name: "Primeira marca", visible: true, position: 10 });
+  assert.equal(first.status, 201);
+  const draftPath = path + "/" + draft.body.id;
+  const publish = await request(draftPath, { method: "PUT", cookie: adminCookie,
+    data: { ...draft.body, visible: true, position: 1, upload: png } });
+  assert.equal(publish.status, 200);
+  assert.notEqual(publish.body.image, draft.body.image);
+  assert.equal((await fetch(base + draftImage)).status, 200);
+  assert.equal((await request(draftPath, { method: "PUT", cookie: adminCookie, data: draft.body })).status, 409);
+  const published = await request("/client-logos");
+  assert.deepEqual(published.body.items.map(item => item.id), [draft.body.id, first.body.id]);
+  assert.equal(published.body.items[0].href, "https://example.com/");
+  assert.equal((await request(draftPath, { method: "DELETE", cookie: adminCookie })).status, 200);
+  assert.equal((await fetch(base + draftImage)).status, 404);
+  assert.equal((await request(path + "/" + first.body.id, { method: "DELETE", cookie: adminCookie })).status, 200);
 });

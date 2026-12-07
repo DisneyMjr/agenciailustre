@@ -11,6 +11,9 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"],
   },
+  "r2_buckets": [
+    { "binding": "CLIENT_LOGOS", "bucket_name": "agenciailustre-backups" },
+  ],
   "d1_databases": [
     {
       "binding": "DB",
