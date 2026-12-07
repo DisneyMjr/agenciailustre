@@ -25,6 +25,7 @@ export function IlustreFilm() {
     let loading = false;
     let visible = false;
     let autoStarted = false;
+    let resumeInView = false;
     const change = (state: typeof signal.current) => {
       signal.current = state;
       setMode(state);
@@ -81,17 +82,23 @@ export function IlustreFilm() {
       visible = entry.intersectionRatio >= 0.5;
       if (!visible) {
         movie.current?.pause();
-        if (signal.current === "play") change("pause");
+        if (signal.current === "play") {
+          resumeInView = true;
+          change("pause");
+        }
         return;
       }
-      if (autoStarted || media.matches || document.hidden) return;
+      if ((autoStarted && !resumeInView) || media.matches || document.hidden) return;
       autoStarted = true;
+      resumeInView = false;
       change("play");
-      void prepare();
+      if (movie.current) movie.current.play();
+      else void prepare();
     }, { threshold: [0, 0.5] });
     observer.observe(frame);
     const onCommand = () => {
       autoStarted = true;
+      resumeInView = false;
       if (signal.current === "play") {
         movie.current?.pause();
         change("pause");
@@ -111,7 +118,11 @@ export function IlustreFilm() {
       change("pause");
     };
     const onHidden = () => { if (document.hidden) stop(); };
-    const onPreference = () => { if (media.matches) stop(); };
+    const onPreference = () => {
+      if (!media.matches) return;
+      resumeInView = false;
+      stop();
+    };
     frame.addEventListener("ilustre:film-toggle", onCommand);
     document.addEventListener("visibilitychange", onHidden);
     media.addEventListener("change", onPreference);
