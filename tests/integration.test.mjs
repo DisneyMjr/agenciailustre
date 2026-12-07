@@ -267,6 +267,101 @@ test("admin can create scoped client and team accounts", async () => {
   }
 });
 
+test("client logos: administration, R2 images, ordered publication and draft privacy", async () => {
+  const path = "/admin/client-logos";
+  const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+XG0kAAAAASUVORK5CYII=";
+  assert.equal((await request(path)).status, 401);
+  for (const cookie of [clientCookie, teamCookie]) {
+    assert.equal((await request(path, { cookie })).status, 403);
+  }
+  const payload = { name: "Marca de teste", href: "https://example.com/", position: 20, visible: false, upload: png };
+  const create = data => request(path, { method: "POST", data, cookie: adminCookie });
+  assert.equal((await create({ ...payload, href: "http://example.com/" })).status, 400);
+  const draft = await create(payload);
+  assert.equal(draft.status, 201);
+  const draftImage = "/api/client-logos/" + draft.body.id + "/image";
+  assert.equal((await fetch(base + draftImage)).status, 404);
+  const privateImage = await fetch(base + draft.body.image, { headers: { Cookie: adminCookie } });
+  assert.equal(privateImage.headers.get("content-type"), "image/png");
+  const first = await create({ ...payload, name: "Primeira marca", visible: true, position: 10 });
+  assert.equal(first.status, 201);
+  const draftPath = path + "/" + draft.body.id;
+  const publish = await request(draftPath, { method: "PUT", cookie: adminCookie,
+    data: { ...draft.body, visible: true, position: 1, upload: png } });
+  assert.equal(publish.status, 200);
+  assert.notEqual(publish.body.image, draft.body.image);
+  assert.equal((await fetch(base + draftImage)).status, 200);
+  assert.equal((await request(draftPath, { method: "PUT", cookie: adminCookie, data: draft.body })).status, 409);
+  const published = await request("/client-logos");
+  assert.deepEqual(published.body.items.map(item => item.id), [draft.body.id, first.body.id]);
+  assert.equal(published.body.items[0].href, "https://example.com/");
+  assert.equal((await request(draftPath, { method: "DELETE", cookie: adminCookie })).status, 200);
+  assert.equal((await fetch(base + draftImage)).status, 404);
+  assert.equal((await request(path + "/" + first.body.id, { method: "DELETE", cookie: adminCookie })).status, 200);
+});
+
+test("browser: administrator publishes and restores the home soundtrack", async () => {
+  const path = "/admin/home-soundtrack";
+  assert.equal((await request(path)).status, 401);
+  for (const cookie of [clientCookie, teamCookie]) {
+    assert.equal((await request(path, { cookie })).status, 403);
+  }
+  assert.equal((await request("/home-soundtrack")).body.track, null);
+
+  const wav = Buffer.alloc(44 + 16000);
+  wav.write("RIFF", 0);
+  wav.writeUInt32LE(wav.length - 8, 4);
+  wav.write("WAVEfmt ", 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(8000, 24);
+  wav.writeUInt32LE(16000, 28);
+  wav.writeUInt16LE(2, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write("data", 36);
+  wav.writeUInt32LE(16000, 40);
+  for (let i = 0; i < 8000; i++) wav.writeInt16LE(Math.round(Math.sin(i * Math.PI / 50) * 9000), 44 + i * 2);
+
+  const { chromium } = await import("@playwright/test");
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const [name, value] = adminCookie.split("=");
+    await context.addCookies([{ name, value, url: base }]);
+    const admin = await context.newPage();
+    await admin.goto(base + "/portal");
+    await admin.getByRole("button", { name: "Música da home" }).click();
+    await admin.getByLabel("Arquivo de áudio").setInputFiles({
+      name: "teste.wav", mimeType: "audio/wav", buffer: wav,
+    });
+    await admin.getByRole("button", { name: "Publicar música" }).click();
+    await admin.getByText("Nova trilha publicada na home.").waitFor();
+    const { track } = (await request("/home-soundtrack")).body;
+    assert.equal(track.name, "teste.wav");
+    const partial = await fetch(base + track.url, { headers: { Range: "bytes=0-43" } });
+    assert.equal(partial.status, 206);
+    assert.equal(partial.headers.get("Content-Range"), "bytes 0-43/" + wav.length);
+    assert.deepEqual(Buffer.from(await partial.arrayBuffer()), wav.subarray(0, 44));
+    assert.equal((await fetch(base + track.url, { headers: { Range: "bytes=999999-" } })).status, 416);
+
+    const home = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await home.goto(base);
+    const media = home.waitForResponse(response => response.url().endsWith(track.url) && response.ok());
+    await home.getByRole("button", { name: "Ouvir trilha" }).click();
+    await media;
+    await home.getByRole("button", { name: "Pausar trilha" }).click();
+    await home.close();
+
+    await admin.getByRole("button", { name: "Restaurar trilha original" }).click();
+    await admin.getByText("Trilha original restaurada.").waitFor();
+    assert.equal((await request("/home-soundtrack")).body.track, null);
+    assert.equal((await fetch(base + track.url)).status, 404);
+  } finally {
+    await browser.close();
+  }
+});
+
 test("artwork keeps private version history, conversations and client decisions", async () => {
   const created = await request("/records/projects", {
     method: "POST", cookie: adminCookie,
@@ -1648,7 +1743,7 @@ test("browser: responsive site, contact confirmation, login and persisted manage
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(base);
-    await page.getByRole("heading", { name: "Agência Ilustre", exact: true }).waitFor();
+    await page.getByRole("heading", { name: "Agência Ilustre. Marketing que ganha forma.", exact: true }).waitFor();
     await page.screenshot({
       path: "test-results/site-desktop.png",
       fullPage: true,
@@ -2041,16 +2136,60 @@ test("browser: administrator uploads a portfolio image and publishes it on the w
   }
 });
 
-test("browser: opening follows scroll and respects reduced motion", async () => {
+
+test("browser: creates a client logo in React Admin and displays it publicly", async () => {
   const { chromium } = await import("@playwright/test");
   const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    const [name, value] = adminCookie.split("=");
+    await context.addCookies([{ name, value, url: base }]);
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto(base + "/portal");
+    await page.getByRole("button", { name: "Logomarcas dos clientes" }).click();
+    await page.getByRole("link", { name: "Nova logomarca" }).click();
+    await page.getByLabel("Nome do cliente").fill("Logomarca de teste");
+    await page.getByLabel("Site do cliente (HTTPS)").fill("https://example.com/");
+    await page.getByLabel("Exibir na landing page").check();
+    await page.locator('input[type=file]').setInputFiles({
+      name: "marca.png", mimeType: "image/png",
+      buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+XG0kAAAAASUVORK5CYII=", "base64"),
+    });
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    const row = page.getByRole("row").filter({ hasText: "Logomarca de teste" });
+    await row.waitFor();
+    await page.screenshot({ path: "test-results/ilustre-logos-admin.jpg", quality: 70 });
+    const publicPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await publicPage.goto(base);
+    const logo = publicPage.getByRole("link", { name: "Logomarca de teste" });
+    await logo.waitFor();
+    assert.equal(await logo.getAttribute("href"), "https://example.com/");
+    await row.getByRole("link", { name: "Editar" }).click();
+    await page.getByRole("button", { name: "Excluir" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Confirm" }).click();
+    await row.waitFor({ state: "detached" });
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});
+
+test("browser: opening follows scroll and respects reduced motion", async () => {
+  const { chromium } = await import("@playwright/test");
+  const browser = await chromium.launch({ headless: true, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     await page.goto(base);
     const opening = page.locator("#filme");
-    await page.locator("#filme[data-scroll-film]").waitFor();
-    assert.equal(await page.locator("main > section").first().getAttribute("id"), "filme");
+    assert.equal(await page.locator("main > section").first().getAttribute("class"), "ix-hero");
+    await page.locator(".ix-hero[data-cinematic-motion]").waitFor();
+    await page.locator(".ix-stage[data-webgl] canvas").waitFor();
+    await page.screenshot({ path: "test-results/ilustre-hero-desktop.jpg", quality: 70, animations: "disabled" });
+    await page.getByRole("button", { name: "Ouvir trilha" }).click();
+    await page.getByRole("button", { name: "Pausar trilha" }).click();
     assert.equal(await page.locator("main > section").nth(1).getAttribute("id"), "sobre");
+    await opening.locator(".if-stage").scrollIntoViewIfNeeded();
+    await page.locator("#filme[data-scroll-film]").waitFor();
     assert.equal(await opening.getByRole("button").count(), 0);
     assert.equal(await page.locator(".il-cinema,.il-sculpture,.il-service-art").count(), 0);
     await opening.evaluate((el) => {
@@ -2058,15 +2197,18 @@ test("browser: opening follows scroll and respects reduced motion", async () => 
       scrollTo({ top: scrollY + el.getBoundingClientRect().top + travel * 0.52, behavior: "instant" });
     });
     await page.locator(".if-device-scene").waitFor();
-    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await opening.evaluate(el => scrollTo({ top: scrollY + el.getBoundingClientRect().top, behavior: "instant" }));
     await page.locator(".if-device-scene").waitFor({ state: "hidden" });
     await opening.locator(".if-cover-copy").waitFor();
     await page.getByRole("link", { name: "Converse com a Ilustre" }).focus();
     assert.ok(await page.evaluate(() => document.activeElement.textContent.includes("Converse")));
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.locator("#filme[data-scroll-film]").waitFor({ state: "detached" });
+    assert.equal(await page.locator(".ix-stage canvas").count(), 0);
     await opening.locator(".if-cover-copy").waitFor();
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await page.screenshot({ path: "test-results/ilustre-hero-mobile.jpg", quality: 70, animations: "disabled" });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   } finally {
     await browser.close();
@@ -2405,3 +2547,4 @@ test("browser: upload PDF, draw signature and download a readable receipt", asyn
     await browser.close();
   }
 });
+

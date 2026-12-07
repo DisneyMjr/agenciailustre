@@ -129,7 +129,7 @@ export function IlustreFilm() {
 
   return (
     <section className="il-film" id="filme" ref={opening} aria-label="Abertura da Ilustre">
-      <h1 className="sr-only">Agência Ilustre</h1>
+      <h2 className="sr-only">Agência Ilustre</h2>
       <div className="if-shell" ref={shell}>
         <div className="if-stage" ref={stage}>
           <div className="if-visual" aria-hidden="true">

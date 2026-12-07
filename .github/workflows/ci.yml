@@ -1,7 +1,7 @@
 name: Validate application
 on:
   push:
-    branches: [main]
+    branches: [main, experiencia-3d-ilustre]
   pull_request:
 permissions:
   contents: read
@@ -19,7 +19,31 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm test
-      - run: npx wrangler deploy --dry-run
+      - name: Build an isolated Windows preview
+        run: |
+          mkdir -p preview-package/worker
+          npx wrangler deploy --dry-run --outdir preview-package/worker
+          cp -r dist migrations preview-package/
+          cp scripts/preview-local.mjs preview-package/
+          printf '{"type":"module"}\n' > preview-package/worker/package.json
+          printf '@echo off\r\ncd /d "%%~dp0"\r\nnode preview-local.mjs\r\npause\r\n' > preview-package/Abrir-Previa.cmd
+          printf '%s\n' 'PRÉVIA DA AGÊNCIA ILUSTRE' 'Requer Node.js 24 ou superior.' 'No Windows, abra Abrir-Previa.cmd. Com a janela aberta, acesse http://127.0.0.1:8787 ou http://127.0.0.1:8787/portal.' 'Admin de teste: preview@ilustre.test' 'Senha de teste: Ilustre-Preview-2026' 'Os dados de teste expiram ao fechar a janela.' > preview-package/Leia-me.txt
+      - name: Verify packaged preview without any cloud access
+        run: |
+          node preview-package/preview-local.mjs > /tmp/ilustre-preview.log 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl --silent --fail http://127.0.0.1:8787/api/health; then break; fi
+            if ! kill -0 "$preview_pid" 2>/dev/null; then cat /tmp/ilustre-preview.log; exit 1; fi
+            sleep 1
+          done
+          ILUSTRE_URL=http://127.0.0.1:8787 npm run test:public
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ilustre-Previa-Windows
+          path: preview-package/
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         if: always()
         with:

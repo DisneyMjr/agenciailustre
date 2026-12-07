@@ -1,0 +1,64 @@
+.ix-hero {
+  --ix-pulse: 0;
+  position: relative;
+  isolation: isolate;
+  min-height: min(820px, 91svh);
+  display: grid;
+  align-items: center;
+  overflow: clip;
+  color: #f7f0ed;
+  background: radial-gradient(ellipse at 74% 43%, #211438 0%, #100b17 36%, #08070b 73%);
+}
+.ix-hero::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #0c0a10b5, transparent 62%), linear-gradient(0deg, #0c0a10, transparent 32%);
+}
+.ix-stage { position: absolute; z-index: -2; inset: 0 1% 0 30%; pointer-events: none; display: grid; place-items: center; }
+.ix-stage canvas { display: block; position: absolute; width: 100%; height: 100%; inset: 0; }
+.ix-fallback { width: min(62%, 410px); aspect-ratio: 1; object-fit: contain; transform: rotate(-23deg); opacity: .72; filter: grayscale(1) brightness(1.8) drop-shadow(0 0 3rem #a076ff); }
+.ix-stage[data-webgl] .ix-fallback { visibility: hidden; }
+.ix-inner { width: min(100% - 2 * clamp(24px, 5.6vw, 104px), 1536px); margin-inline: auto; padding-block: clamp(88px, 13vh, 152px) 32px; }
+.ix-kicker { color: #d8c7e8; font-size: .74rem; letter-spacing: .15em; text-transform: uppercase; margin: 0 0 23px; }
+.ix-hero .ix-title-line { display: block; overflow: clip; padding: 0 .08em .13em 0; margin: 0 0 -.13em; }
+.ix-title-line > span { display: block; }
+.ix-hero h1 { color: #fff6f1; margin: 0; font-size: clamp(3.7rem, 8.3vw, 9.4rem); line-height: .9; letter-spacing: -.08em; font-weight: 760; text-transform: uppercase; }
+.ix-hero h1 em {
+  color: #c8a8ff;
+  background: linear-gradient(105deg, #a88bff 2%, #cd83f3 58%, #f78f65);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font: inherit;
+}
+.ix-clients h2 em { color: #c8a8ff; font-weight: inherit; }
+.ix-intro { margin-top: clamp(26px, 6vh, 57px); max-width: 24rem; }
+.ix-intro p { color: #dfd2e5; margin: 0 0 20px; font-size: clamp(1rem, 1.55vw, 1.25rem); line-height: 1.55; }
+.ix-intro a { display: inline-flex; gap: .67rem; align-items: center; padding-block: .6rem; border-bottom: 1px solid #c8a8ff; color: #fff6f1; font-weight: 650; }
+.ix-intro a:hover, .ix-bottom a:hover, .ix-bottom button:hover { color: #c8a8ff; }
+.ix-bottom { display: flex; align-items: center; gap: .75rem; justify-content: space-between; margin-top: clamp(3rem, 12vh, 8rem); }
+.ix-bottom a, .ix-bottom button { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; gap: .7rem; background: transparent; color: #f7f0ed; border: 0; cursor: pointer; }
+.ix-beat { width: 10px; height: 10px; border-radius: 50%; background: #c8a8ff; opacity: .42; }
+.ix-bottom button[aria-pressed="true"] .ix-beat { opacity: calc(.55 + .45 * var(--ix-pulse)); transform: scale(calc(1 + .75 * var(--ix-pulse))); }
+.ix-clients { padding-block: clamp(54px, 9vw, 120px); }
+.ix-clients h2 { margin: 0 0 1.5rem; font-size: clamp(2.05rem, 4.5vw, 5rem); letter-spacing: -.065em; }
+.ix-clients ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(164px, 46%), 1fr)); list-style: none; margin: 0; padding: 0; border-top: 1px solid #83759160; }
+.ix-clients li { padding: 15px; min-height: 110px; border-bottom: 1px solid #83759160; display: grid; place-items: center; }
+.ix-clients li a { position: relative; display: grid; place-items: center; width: 100%; }
+.ix-clients li a svg { position: absolute; right: 0; top: 0; }
+.ix-clients img { display: block; width: 90%; height: 75px; max-width: 180px; object-fit: contain; }
+@media (max-width: 720px) {
+  .ix-hero { align-items: end; min-height: max(660px, 87svh); }
+  .ix-inner { padding-top: 240px; }
+  .ix-stage { inset: -4% -21% 29% 3%; }
+  .ix-hero::after { background: linear-gradient(0deg, #0c0a10 2%, #0c0a10f0 21%, #0c0a1050 53%, transparent 73%); }
+  .ix-hero h1 { font-size: clamp(2rem, 9.2vw, 4.2rem); }
+  .ix-kicker { font-size: .65rem; margin-bottom: 14px; }
+  .ix-intro { margin-top: 24px; }
+  .ix-bottom { margin-top: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ix-bottom button[aria-pressed="true"] .ix-beat { transform: none; opacity: 1; }
+}

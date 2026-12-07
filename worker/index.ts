@@ -18,8 +18,10 @@ import {
 } from "./security";
 import { dashboardSummary } from "./summary";
 import { configured, syncContact, MauticEnv } from "./mautic";
+import { homeSoundtrackRoute } from "./home-soundtrack";
+import { clientLogosRoute, type ClientLogoEnv } from "./client-logos";
 import { portfolioRoute } from "./portfolio";
-interface Env extends MauticEnv, MaterialsEnv, ProjectArtEnv {
+interface Env extends MauticEnv, MaterialsEnv, ProjectArtEnv, ClientLogoEnv {
   DB: D1Database;
   ASSETS: Fetcher;
   BOOTSTRAP_TOKEN?: string;
@@ -49,7 +51,7 @@ const json = (
 function fail(status: number, message: string): never {
   throw new HttpError(status, message);
 }
-async function body(req: Request, maxBytes = 24000) {
+async function readRequestBytes(req: Request, maxBytes: number) {
   const reader = req.body?.getReader();
   if (!reader) fail(400, "Pedido vazio.");
   const chunks: Uint8Array[] = [];
@@ -70,7 +72,10 @@ async function body(req: Request, maxBytes = 24000) {
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
-  const text = new TextDecoder().decode(bytes);
+  return bytes;
+}
+async function body(req: Request, maxBytes = 24000) {
+  const text = new TextDecoder().decode(await readRequestBytes(req, maxBytes));
   try {
     const data = JSON.parse(text);
     check(
@@ -136,7 +141,7 @@ async function api(req: Request, env: Env, ctx: ExecutionContext) {
   if (!["GET", "HEAD"].includes(method)) {
     if (req.headers.get("Origin") !== url.origin)
       fail(403, "Origem não autorizada.");
-    if (!(path === "/api/materials/upload" && method === "PUT") &&
+    if (!(method === "PUT" && ["/api/materials/upload", "/api/admin/home-soundtrack"].includes(path)) &&
         !req.headers.get("Content-Type")?.startsWith("application/json"))
       fail(415, "Envie JSON.");
   }
@@ -144,6 +149,10 @@ async function api(req: Request, env: Env, ctx: ExecutionContext) {
   if (path === "/api/health" && method === "GET") return json({ ok: true });
   if (path === "/api/materials/google/callback" && method === "GET")
     return materialsCallback(req, env);
+  if (path === "/api/home-soundtrack" || path === "/api/home-soundtrack/audio")
+    return homeSoundtrackRoute(req, env.DB, env.CLIENT_LOGOS, ctx, readRequestBytes);
+  if (path === "/api/client-logos" || path.startsWith("/api/client-logos/"))
+    return clientLogosRoute(req, env, false, body, ctx);
   if (path.startsWith("/api/portfolio"))
     return (await portfolioRoute(req, env.DB, null, body))!;
   if (path.startsWith("/api/scheduling/")) {
@@ -229,6 +238,15 @@ async function api(req: Request, env: Env, ctx: ExecutionContext) {
   if (/^\/api\/materials(?:\/|$)/.test(path)) {
     if (method === "POST") await limit(env, `materials:${user.id}`, 60, 3600);
     return materialsRoute(req, env, user, body);
+  }
+  if (path === "/api/admin/home-soundtrack") {
+    if (user.role !== "admin") fail(403, "Acesso restrito à administração.");
+    if (method === "PUT") await limit(env, "home-soundtrack:" + user.id, 12, 3600);
+    return homeSoundtrackRoute(req, env.DB, env.CLIENT_LOGOS, ctx, readRequestBytes, true);
+  }
+  if (path === "/api/admin/client-logos" || path.startsWith("/api/admin/client-logos/")) {
+    if (user.role !== "admin") fail(403, "Acesso restrito à administração.");
+    return clientLogosRoute(req, env, true, body, ctx);
   }
   if (path.startsWith("/api/admin/portfolio"))
     return (await portfolioRoute(req, env.DB, user, body))!;

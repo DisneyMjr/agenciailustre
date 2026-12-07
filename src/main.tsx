@@ -1,6 +1,8 @@
 import { ProjectArt } from "./project-art";
 import { Meetings, Editorial, PublicBooking } from "./planning";
 import { useAgencyMotion } from "./agency-motion";
+import { ClientLogos, IlustreExperience } from "./ilustre-experience";
+import type { DashboardRouting } from "./admin-framework";
 import { IlustreFilm } from "./ilustre-film";
 import {
   AgencyAbout,
@@ -36,13 +38,14 @@ import {
   Lock,
   Globe,
   Palette,
+  Music2,
   Target,
   CalendarDays,
   Pencil,
   Archive,
 } from "lucide-react";
 import "./style.css";
-import type { User, Data, Entry, Kind, Summary } from "./types";
+import type { User, Data, Entry, Kind, Summary, DashboardSection } from "./types";
 import {
   WorkspaceOverview,
   ReportsView,
@@ -324,10 +327,12 @@ function Website() {
         </button>
       </header>
       <main id="conteudo">
-        <IlustreFilm />
+        <IlustreExperience />
         <AgencyAbout />
         <AgencyServices />
         <PortfolioGallery request={api} />
+        <ClientLogos />
+        <IlustreFilm />
         <AgencyCTA />
         <AgencyProcess />
         <PublicBooking />
@@ -525,6 +530,7 @@ function Website() {
 function Portal() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const onLogout = React.useCallback(() => setUser(null), []);
   useEffect(() => {
     api("/me")
       .then((r) => setUser(r.user))
@@ -539,7 +545,12 @@ function Portal() {
       </div>
     );
   return user ? (
-    <Dashboard user={user} onLogout={() => setUser(null)} />
+    user.role === "client" ? <Dashboard user={user} onLogout={onLogout} /> : (
+      <Suspense fallback={<div className="loading-screen" role="status">Abrindo painel…</div>}>
+        <AdminFramework user={user} onLogout={onLogout}
+          routes={user.role === "admin" ? adminRoutes : teamRoutes} Layout={Dashboard} />
+      </Suspense>
+    )
   ) : (
     <Login onLogin={setUser} />
   );
@@ -680,22 +691,34 @@ function Login({ onLogin }: { onLogin: (u: User) => void }) {
 }
 const Documents = lazy(() => import("./documents"));
 const Materials = lazy(() => import("./materials"));
-function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
-  const [active, setActive] = useState<
-    | Kind
-    | "overview"
-    | "settings"
-    | "reports"
-    | "integrations"
-    | "portfolio"
-    | "meetings"
-    | "editorial"
-    | "documents"
-    | "materials"
-  >(() => {
+const AdminFramework = lazy(() => import("./admin-framework"));
+const teamRoutes = [
+  { key: "overview", label: "Visão geral" },
+  ...sections,
+  { key: "materials", label: "Meus materiais" },
+  { key: "documents", label: "Documentos & assinaturas" },
+  { key: "meetings", label: "Agenda de reuniões" },
+  { key: "editorial", label: "Calendário editorial" },
+  { key: "reports", label: "Relatórios" },
+  { key: "settings", label: "Meu acesso" },
+] satisfies { key: DashboardSection; label: string }[];
+const adminRoutes = [
+  ...teamRoutes,
+  { key: "portfolio", label: "Portfólio" },
+  { key: "integrations", label: "Integrações & fiscal" },
+  { key: "client-logos", label: "Logomarcas dos clientes" },
+  { key: "home-soundtrack", label: "Música da home" },
+] satisfies { key: DashboardSection; label: string }[];
+
+function Dashboard({ user, onLogout, routing }: {
+  user: User; onLogout: () => void; routing?: DashboardRouting;
+}) {
+  const [clientActive, setClientActive] = useState<DashboardSection>(() => {
     const params = new URLSearchParams(location.search);
     return params.has("arte") ? "projects" : params.has("drive") ? "materials" : "overview";
   });
+  const active = routing?.active ?? clientActive;
+  const setActive = routing?.select ?? setClientActive;
   const [createKind, setCreateKind] = useState<Kind | null>(null);
   const [mobile, setMobile] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -747,6 +770,16 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
         <Brand light />
         <p className="sidebar-caption">ESPAÇO DE TRABALHO</p>
         <nav aria-label="Gestão">
+          {user.role === "admin" && routing && (
+            <button className={active === "client-logos" ? "active" : ""} onClick={() => { setActive("client-logos"); setMobile(false); }}>
+              <Palette size={18} /> Logomarcas dos clientes
+            </button>
+          )}
+          {user.role === "admin" && routing && (
+            <button className={active === "home-soundtrack" ? "active" : ""} onClick={() => { setActive("home-soundtrack"); setMobile(false); }}>
+              <Music2 size={18} /> Música da home
+            </button>
+          )}
           <button
             className={active === "materials" ? "active" : ""}
             onClick={() => {
@@ -932,6 +965,8 @@ function Dashboard({ user, onLogout }: { user: User; onLogout: () => void }) {
             <Meetings user={user} />
           ) : active === "editorial" ? (
             <Editorial user={user} />
+          ) : active === "client-logos" || active === "home-soundtrack" ? (
+            routing?.content
           ) : active === "portfolio" ? (
             <PortfolioManager request={api} />
           ) : active === "reports" ? (
