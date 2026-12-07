@@ -2058,6 +2058,15 @@ test("browser: marketing motion respects reduced motion and keyboard focus", asy
       true,
     );
     const scene = page.locator(".il-cinema");
+    const progress = () => scene.evaluate((el) => Number(el.style.getPropertyValue("--cinema-exit")));
+    await page.evaluate(() => scrollTo({ top: 460, behavior: "instant" }));
+    await page.waitForFunction(() => {
+      const phase = Number(document.querySelector(".il-cinema").style.getPropertyValue("--cinema-exit"));
+      return phase > 0.25 && phase < 0.95;
+    });
+    assert.ok(await progress() > 0.25);
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await page.waitForFunction(() => Number(document.querySelector(".il-cinema").style.getPropertyValue("--cinema-exit")) === 0);
     await page.getByRole("button", { name: "Pausar animação" }).click();
     assert.equal(await scene.getAttribute("data-paused"), "true");
     await page.getByRole("button", { name: "Animar cena" }).click();
@@ -2068,6 +2077,9 @@ test("browser: marketing motion respects reduced motion and keyboard focus", asy
     assert.equal(await scene.getAttribute("data-chapter"), "2");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.getByRole("button", { name: "Animar cena" }).waitFor();
+    await page.evaluate(() => scrollTo({ top: 460, behavior: "instant" }));
+    await page.waitForFunction(() => !document.querySelector(".agency-site").hasAttribute("data-scroll-motion"));
+    assert.equal(await progress(), 0);
     assert.equal(
       await page.evaluate(
         () =>
