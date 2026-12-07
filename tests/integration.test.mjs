@@ -2114,13 +2114,14 @@ test("browser: creates a client logo in React Admin and displays it publicly", a
 
 test("browser: opening follows scroll and respects reduced motion", async () => {
   const { chromium } = await import("@playwright/test");
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     await page.goto(base);
     const opening = page.locator("#filme");
     assert.equal(await page.locator("main > section").first().getAttribute("class"), "ix-hero");
     await page.locator(".ix-hero[data-cinematic-motion]").waitFor();
+    await page.locator(".ix-stage[data-webgl] canvas").waitFor();
     await page.screenshot({ path: "test-results/ilustre-hero-desktop.jpg", quality: 70, animations: "disabled" });
     await page.getByRole("button", { name: "Ouvir trilha" }).click();
     await page.getByRole("button", { name: "Pausar trilha" }).click();

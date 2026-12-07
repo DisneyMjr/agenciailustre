@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { extname, resolve, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { spawn } from "node:child_process";
 
 const worker = (await import("./worker/index.js")).default;
 const sqlite = new DatabaseSync(":memory:");
@@ -102,4 +103,10 @@ createServer(async (incoming, outgoing) => {
     console.error(error);
     outgoing.writeHead(500).end();
   }
-}).listen(port, "127.0.0.1", () => console.log("Prévia da Agência Ilustre " + origin));
+}).listen(port, "127.0.0.1", () => {
+  console.log("Prévia da Agência Ilustre " + origin);
+  if (process.platform === "win32") {
+    const browser = spawn("rundll32.exe", ["url.dll,FileProtocolHandler", origin], { windowsHide: true, stdio: "ignore" });
+    browser.on("error", () => console.log("Abra " + origin + " no navegador."));
+  }
+});

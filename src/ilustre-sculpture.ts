@@ -5,7 +5,7 @@ export function mountSculpture(host: HTMLDivElement) {
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.25;
+  renderer.toneMappingExposure = 1.08;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
   camera.position.set(0, 0, 9.9);
@@ -17,7 +17,7 @@ export function mountSculpture(host: HTMLDivElement) {
   pmrem.dispose();
 
   const metal = new THREE.MeshPhysicalMaterial({
-    color: "#8a72ff", metalness: 0.98, roughness: 0.19, clearcoat: 0.7,
+    color: "#6f64a7", metalness: 0.98, roughness: 0.22, clearcoat: 0.7,
     clearcoatRoughness: 0.18, envMapIntensity: 1.7, side: THREE.DoubleSide,
   });
   const light = new THREE.DirectionalLight("#efe7ff", 3.1);
