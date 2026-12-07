@@ -157,7 +157,7 @@
 .if-spark:nth-child(2) { top: 23%; right: 22%; background: #ef985f; }
 .if-spark:nth-child(3) { bottom: 18%; left: 18%; background: #ef985f; scale: 0.65; }
 .if-spark:nth-child(4) { bottom: 22%; right: 18%; scale: 0.72; rotate: 20deg; }
-.if-controls { display: flex; gap: 19px; align-items: center; padding-top: 12px; }
+.if-controls { display: flex; gap: 19px; align-items: center; padding-bottom: 12px; }
 .if-controls button {
   display: inline-flex;
   align-items: center;
