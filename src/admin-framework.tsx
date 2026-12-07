@@ -1,3 +1,4 @@
+import { HomeSoundtrack } from "./home-soundtrack";
 import { useEffect, useMemo, type ComponentType, type ReactNode } from "react";
 import {
   Admin, BooleanField, BooleanInput, Create, CreateButton, CustomRoutes, DataTable, DeleteButton,
@@ -171,7 +172,7 @@ export default function AdminFramework({
     <Admin title="Painel Ilustre" disableTelemetry authProvider={auth} dataProvider={logoProvider} loginPage={false} requireAuth dashboard={Blank} layout={AdminLayout}>
       <CustomRoutes>
         {routes.filter(route => route.key !== "overview" && route.key !== "client-logos").map(route =>
-          <Route key={route.key} path={"/" + route.key} element={<Blank />} />,
+          <Route key={route.key} path={"/" + route.key} element={route.key === "home-soundtrack" ? <HomeSoundtrack /> : <Blank />} />,
         )}
       </CustomRoutes>
       {user.role === "admin" &&

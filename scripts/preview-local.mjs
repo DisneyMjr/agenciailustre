@@ -48,9 +48,11 @@ const r2 = {
     const httpEtag = '"' + createHash("sha256").update(data).digest("hex") + '"';
     objects.set(key, { data, httpEtag, httpMetadata });
   },
-  async get(key) {
+  async get(key, options) {
     const entry = objects.get(key);
-    return entry && { ...entry, body: entry.data };
+    if (!entry) return null;
+    const range = options?.range;
+    return { ...entry, body: range ? entry.data.subarray(range.offset, range.offset + range.length) : entry.data };
   },
   async head(key) { return objects.get(key); },
   async delete(key) { objects.delete(key); },

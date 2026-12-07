@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, Volume2, VolumeX } from "lucide-react";
-import { startIlustreSound } from "./ilustre-sound";
+import type { UploadedTrack } from "./home-soundtrack";
+import { startIlustreSound, startUploadedSound } from "./ilustre-sound";
 import "./ilustre-experience.css";
 
 type Sound = Awaited<ReturnType<typeof startIlustreSound>>;
@@ -13,6 +14,17 @@ export function IlustreExperience() {
   const [playing, setPlaying] = useState(false);
   const [pending, setPending] = useState(false);
   const [audioError, setAudioError] = useState(false);
+  const [track, setTrack] = useState<UploadedTrack | null>(null);
+  const [trackReady, setTrackReady] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/home-soundtrack", { signal: controller.signal })
+      .then(async response => { if (response.ok) setTrack((await response.json() as { track: UploadedTrack | null }).track); })
+      .catch(() => {})
+      .finally(() => { if (!controller.signal.aborted) setTrackReady(true); });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     live.current = true;
@@ -63,8 +75,7 @@ export function IlustreExperience() {
       const tick = (time: number) => {
         lenis.raf(time * 1000);
         if (!visible || document.hidden) return;
-        const phase = audio.current?.phase();
-        const pulse = phase === undefined ? 0 : Math.exp(-phase * 8);
+        const pulse = audio.current?.pulse() ?? 0;
         root.style.setProperty("--ix-pulse", pulse.toFixed(3));
         sculpture?.render(time, scene.scroll, pulse, pointer);
       };
@@ -96,6 +107,15 @@ export function IlustreExperience() {
     };
   }, []);
 
+  function fallbackAfterAudioError() {
+    if (!live.current) return;
+    audio.current?.stop();
+    audio.current = null;
+    setPlaying(false);
+    setAudioError(true);
+    if (track) setTrack(null);
+  }
+
   async function toggleSound() {
     if (audio.current) {
       audio.current.stop();
@@ -106,12 +126,12 @@ export function IlustreExperience() {
     setPending(true);
     setAudioError(false);
     try {
-      const sound = await startIlustreSound();
+      const sound = track ? await startUploadedSound(track.url, fallbackAfterAudioError) : await startIlustreSound();
       if (!live.current) { sound.stop(); return; }
       audio.current = sound;
       setPlaying(true);
     } catch {
-      if (live.current) setAudioError(true);
+      fallbackAfterAudioError();
     } finally {
       if (live.current) setPending(false);
     }
@@ -134,7 +154,7 @@ export function IlustreExperience() {
         </div>
         <div className="ix-bottom">
           <a href="#sobre" aria-label="Conhecer a agência"><ArrowDown size={20} /></a>
-          <button type="button" onClick={toggleSound} disabled={pending} aria-pressed={playing}>
+          <button type="button" onClick={toggleSound} disabled={pending || !trackReady} aria-pressed={playing}>
             {playing ? <Volume2 size={18} /> : <VolumeX size={18} />}
             {playing ? "Pausar trilha" : "Ouvir trilha"}
             <span className="ix-beat" aria-hidden="true" />

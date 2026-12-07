@@ -73,4 +73,4 @@ export type Summary = {
   asOf: string;
 };
 
-export type DashboardSection = Kind | "overview" | "settings" | "reports" | "integrations" | "portfolio" | "meetings" | "editorial" | "documents" | "materials" | "client-logos";
+export type DashboardSection = Kind | "overview" | "settings" | "reports" | "integrations" | "portfolio" | "meetings" | "editorial" | "documents" | "materials" | "client-logos" | "home-soundtrack";

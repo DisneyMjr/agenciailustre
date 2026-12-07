@@ -300,6 +300,68 @@ test("client logos: administration, R2 images, ordered publication and draft pri
   assert.equal((await request(path + "/" + first.body.id, { method: "DELETE", cookie: adminCookie })).status, 200);
 });
 
+test("browser: administrator publishes and restores the home soundtrack", async () => {
+  const path = "/admin/home-soundtrack";
+  assert.equal((await request(path)).status, 401);
+  for (const cookie of [clientCookie, teamCookie]) {
+    assert.equal((await request(path, { cookie })).status, 403);
+  }
+  assert.equal((await request("/home-soundtrack")).body.track, null);
+
+  const wav = Buffer.alloc(44 + 16000);
+  wav.write("RIFF", 0);
+  wav.writeUInt32LE(wav.length - 8, 4);
+  wav.write("WAVEfmt ", 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(8000, 24);
+  wav.writeUInt32LE(16000, 28);
+  wav.writeUInt16LE(2, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write("data", 36);
+  wav.writeUInt32LE(16000, 40);
+  for (let i = 0; i < 8000; i++) wav.writeInt16LE(Math.round(Math.sin(i * Math.PI / 50) * 9000), 44 + i * 2);
+
+  const { chromium } = await import("@playwright/test");
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const [name, value] = adminCookie.split("=");
+    await context.addCookies([{ name, value, url: base }]);
+    const admin = await context.newPage();
+    await admin.goto(base + "/portal");
+    await admin.getByRole("button", { name: "Música da home" }).click();
+    await admin.getByLabel("Arquivo de áudio").setInputFiles({
+      name: "teste.wav", mimeType: "audio/wav", buffer: wav,
+    });
+    await admin.getByRole("button", { name: "Publicar música" }).click();
+    await admin.getByText("Nova trilha publicada na home.").waitFor();
+    const { track } = (await request("/home-soundtrack")).body;
+    assert.equal(track.name, "teste.wav");
+    const partial = await fetch(base + track.url, { headers: { Range: "bytes=0-43" } });
+    assert.equal(partial.status, 206);
+    assert.equal(partial.headers.get("Content-Range"), "bytes 0-43/" + wav.length);
+    assert.deepEqual(Buffer.from(await partial.arrayBuffer()), wav.subarray(0, 44));
+    assert.equal((await fetch(base + track.url, { headers: { Range: "bytes=999999-" } })).status, 416);
+
+    const home = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await home.goto(base);
+    const media = home.waitForResponse(response => response.url().endsWith(track.url) && response.ok());
+    await home.getByRole("button", { name: "Ouvir trilha" }).click();
+    await media;
+    await home.getByRole("button", { name: "Pausar trilha" }).click();
+    await home.close();
+
+    await admin.getByRole("button", { name: "Restaurar trilha original" }).click();
+    await admin.getByText("Trilha original restaurada.").waitFor();
+    assert.equal((await request("/home-soundtrack")).body.track, null);
+    assert.equal((await fetch(base + track.url)).status, 404);
+  } finally {
+    await browser.close();
+  }
+});
+
 test("artwork keeps private version history, conversations and client decisions", async () => {
   const created = await request("/records/projects", {
     method: "POST", cookie: adminCookie,

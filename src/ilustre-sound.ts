@@ -70,10 +70,52 @@ export async function startIlustreSound() {
   schedule();
   const timer = window.setInterval(schedule, 25);
   return {
-    phase: () => Math.max(0, (context.currentTime - origin) / beatSeconds) % 1,
+    pulse: () => Math.exp(-(Math.max(0, (context.currentTime - origin) / beatSeconds) % 1) * 8),
     stop: () => {
       window.clearInterval(timer);
       if (context.state !== "closed") void context.close().catch(() => {});
     },
+  };
+}
+
+export async function startUploadedSound(url: string, onError: () => void) {
+  const context = new AudioContext();
+  const player = new Audio(url);
+  player.loop = true;
+  player.preload = "none";
+  const analyser = context.createAnalyser();
+  analyser.fftSize = 2048;
+  analyser.smoothingTimeConstant = 0.42;
+  const volume = context.createGain();
+  volume.gain.value = 0.55;
+  const source = context.createMediaElementSource(player);
+  source.connect(analyser).connect(volume).connect(context.destination);
+
+  function stop() {
+    player.removeEventListener("error", onError);
+    player.pause();
+    player.removeAttribute("src");
+    player.load();
+    if (context.state !== "closed") void context.close().catch(() => {});
+  }
+
+  try {
+    await Promise.all([context.resume(), player.play()]);
+  } catch (error) {
+    stop();
+    throw error;
+  }
+  player.addEventListener("error", onError);
+  const bins = new Uint8Array(analyser.frequencyBinCount);
+  const bassEnd = Math.ceil(160 * analyser.fftSize / context.sampleRate);
+  return {
+    pulse: () => {
+      if (player.paused) return 0;
+      analyser.getByteFrequencyData(bins);
+      let energy = 0;
+      for (let i = 1; i <= bassEnd; i++) energy += bins[i];
+      return Math.min(1, energy / (bassEnd * 255));
+    },
+    stop,
   };
 }

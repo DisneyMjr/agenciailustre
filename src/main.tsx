@@ -38,6 +38,7 @@ import {
   Lock,
   Globe,
   Palette,
+  Music2,
   Target,
   CalendarDays,
   Pencil,
@@ -706,6 +707,7 @@ const adminRoutes = [
   { key: "portfolio", label: "Portfólio" },
   { key: "integrations", label: "Integrações & fiscal" },
   { key: "client-logos", label: "Logomarcas dos clientes" },
+  { key: "home-soundtrack", label: "Música da home" },
 ] satisfies { key: DashboardSection; label: string }[];
 
 function Dashboard({ user, onLogout, routing }: {
@@ -771,6 +773,11 @@ function Dashboard({ user, onLogout, routing }: {
           {user.role === "admin" && routing && (
             <button className={active === "client-logos" ? "active" : ""} onClick={() => { setActive("client-logos"); setMobile(false); }}>
               <Palette size={18} /> Logomarcas dos clientes
+            </button>
+          )}
+          {user.role === "admin" && routing && (
+            <button className={active === "home-soundtrack" ? "active" : ""} onClick={() => { setActive("home-soundtrack"); setMobile(false); }}>
+              <Music2 size={18} /> Música da home
             </button>
           )}
           <button
@@ -958,7 +965,7 @@ function Dashboard({ user, onLogout, routing }: {
             <Meetings user={user} />
           ) : active === "editorial" ? (
             <Editorial user={user} />
-          ) : active === "client-logos" ? (
+          ) : active === "client-logos" || active === "home-soundtrack" ? (
             routing?.content
           ) : active === "portfolio" ? (
             <PortfolioManager request={api} />
