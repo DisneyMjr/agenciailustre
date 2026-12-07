@@ -1,6 +1,6 @@
 import { useEffect, useMemo, type ComponentType, type ReactNode } from "react";
 import {
-  Admin, BooleanField, BooleanInput, Create, CustomRoutes, DataTable, DeleteButton,
+  Admin, BooleanField, BooleanInput, Create, CreateButton, CustomRoutes, DataTable, DeleteButton,
   Edit, EditButton, FileField, FileInput, HttpError, ImageField, List, NumberInput, Resource,
   SimpleForm, TextInput, TopToolbar, SaveButton, Toolbar, defaultDataProvider,
   required, type AuthProvider, type DataProvider, type RaRecord, type CreateParams, type DeleteParams,
@@ -76,7 +76,7 @@ const logoInputs = (creating: boolean) => (
 function LogoList() {
   return (
     <List title="Logomarcas dos clientes" sort={{ field: "position", order: "ASC" }} exporter={false}
-      empty={false} perPage={25}>
+      empty={false} perPage={25} actions={<TopToolbar><CreateButton label="Nova logomarca" /></TopToolbar>}>
       <DataTable bulkActionButtons={false} rowClick="edit">
         <DataTable.Col source="image" label="Logomarca" disableSort>
           <ImageField source="image" title="name" sx={{ "& img": { maxWidth: 100, height: 44, objectFit: "contain" } }} />
@@ -97,7 +97,7 @@ function LogoCreate() {
 function LogoEdit() {
   return (
     <Edit title="Editar logomarca" mutationMode="pessimistic" redirect="list" actions={<TopToolbar />}>
-      <SimpleForm toolbar={<Toolbar><SaveButton label="Salvar" /><DeleteButton label="Excluir" mutationMode="pessimistic" /></Toolbar>}>
+      <SimpleForm toolbar={<Toolbar><SaveButton label="Salvar" /><DeleteButton label="Excluir" mutationMode="pessimistic" confirmTitle="Excluir logomarca?" confirmContent="A imagem sairá do site e o registro será removido." /></Toolbar>}>
         {logoInputs(false)}
       </SimpleForm>
     </Edit>

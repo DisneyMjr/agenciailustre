@@ -6,26 +6,6 @@ on:
 permissions:
   contents: read
 jobs:
-  resolve-branch-lock:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/experiencia-3d-ilustre'
-    permissions:
-      contents: write
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Save the resolved npm lockfile
-        run: |
-          if git diff --quiet -- package-lock.json; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          git commit -m "Atualiza lockfile da experiência Ilustre"
-          git push origin HEAD:refs/heads/experiencia-3d-ilustre
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -35,12 +15,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm install --no-audit --no-fund
-      - uses: actions/upload-artifact@v4
-        with:
-          name: resolved-lockfile
-          path: package-lock.json
-          retention-days: 7
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - uses: actions/upload-artifact@v4
