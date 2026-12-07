@@ -79,7 +79,7 @@ export function IlustreFilm() {
     };
 
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.intersectionRatio >= 0.5;
+      visible = entry.isIntersecting;
       if (!visible) {
         movie.current?.pause();
         if (signal.current === "play") {
@@ -88,7 +88,7 @@ export function IlustreFilm() {
         }
         return;
       }
-      if ((autoStarted && !resumeInView) || media.matches || document.hidden) return;
+      if (entry.intersectionRatio < 0.5 || (autoStarted && !resumeInView) || media.matches || document.hidden) return;
       autoStarted = true;
       resumeInView = false;
       change("play");
@@ -144,6 +144,13 @@ export function IlustreFilm() {
           <h2 id="il-filme">Filme da Ilustre</h2>
           <a href="#trabalhos">Veja nossos trabalhos <ArrowUpRight size={16} aria-hidden="true" /></a>
         </div>
+        <div className="if-controls">
+          <button type="button" onClick={() => stage.current?.dispatchEvent(new Event("ilustre:film-toggle"))}>
+            {mode === "play" ? <Pause size={17} aria-hidden="true" /> : mode === "ended" ? <RotateCcw size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
+            {mode === "play" ? "Pausar filme" : mode === "ended" ? "Rever filme" : mode === "pause" ? "Continuar filme" : "Reproduzir filme"}
+          </button>
+          <div className="if-progress" aria-hidden="true"><span ref={progress} /></div>
+        </div>
         <div className="if-stage" ref={stage}>
           <div className="if-visual" aria-hidden="true">
             <div className="if-cover if-shot">
@@ -180,13 +187,6 @@ export function IlustreFilm() {
               <p>O extraordinário nasce da criatividade.</p>
             </div>
           </div>
-        </div>
-        <div className="if-controls">
-          <button type="button" onClick={() => stage.current?.dispatchEvent(new Event("ilustre:film-toggle"))}>
-            {mode === "play" ? <Pause size={17} aria-hidden="true" /> : mode === "ended" ? <RotateCcw size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
-            {mode === "play" ? "Pausar filme" : mode === "ended" ? "Rever filme" : mode === "pause" ? "Continuar filme" : "Reproduzir filme"}
-          </button>
-          <div className="if-progress" aria-hidden="true"><span ref={progress} /></div>
         </div>
       </div>
     </section>
