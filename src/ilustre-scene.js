@@ -150,22 +150,22 @@ export function mountIlustreScene(host, mark, onLost) {
   resize();
 
   return {
-    draw(time, beat, x, y, chapter, active) {
+    draw(time, beat, x, y, chapter, active, exit = 0) {
       pointerTarget.set(active ? x : 0, active ? y : 0);
       pointer.lerp(pointerTarget, 0.065);
       sculpture.rotation.x = -0.1 + pointer.y * 0.23 + Math.sin(time * 0.61) * 0.065;
-      sculpture.rotation.y = -0.13 + pointer.x * 0.3 + Math.sin(time * 0.75) * 0.31 + chapter * 0.085;
-      sculpture.rotation.z = -0.095 + Math.sin(time * 0.57) * 0.055;
+      sculpture.rotation.y = -0.13 + pointer.x * 0.3 + Math.sin(time * 0.75) * 0.31 + chapter * 0.085 + exit * 0.88;
+      sculpture.rotation.z = -0.095 + Math.sin(time * 0.57) * 0.055 - exit * 0.27;
       sculpture.position.y = Math.sin(time * 0.92) * 0.085;
       sculpture.scale.setScalar(1 + beat * 0.045);
-      orbits.rotation.set(0.05 * Math.sin(time * 0.5), time * 0.12, time * 0.16);
-      orbits.scale.setScalar(1 + beat * 0.07);
-      shell.emissiveIntensity = 0.32 + beat * 0.55;
+      orbits.rotation.set(0.05 * Math.sin(time * 0.5), time * 0.12 + exit * 1.1, time * 0.16);
+      orbits.scale.setScalar(1 + beat * 0.07 + exit * 0.2);
+      shell.emissiveIntensity = 0.32 + beat * 0.55 + exit * 0.3;
       filament.emissiveIntensity = 0.8 + beat * 0.95;
       orbitMaterials.forEach((material, i) => { material.emissiveIntensity = (i === 2 ? 0.77 : 0.41) + beat * 0.65; });
       sparks.rotation.z = time * 0.026;
       sparks.material.uniforms.time.value = time;
-      sparks.material.uniforms.beat.value = beat;
+      sparks.material.uniforms.beat.value = beat + exit * 0.38;
       sparks.material.uniforms.tint.value.lerp(targetTint.setHex(shades[chapter]), 0.06);
       renderer.render(scene, camera);
     },

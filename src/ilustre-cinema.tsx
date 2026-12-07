@@ -82,7 +82,8 @@ export function IlustreCinema() {
       const time = soundtrack ? soundtrack.time() : elapsed;
       const beat = soundtrack ? scorePulse(time) : 0;
       section.style.setProperty("--cinema-pulse", beat.toFixed(3));
-      if (!failed) scene?.draw(elapsed, beat, x, y, chapter.current, true);
+      const exit = Number(section.style.getPropertyValue("--cinema-exit"));
+      if (!failed) scene?.draw(elapsed, beat, x, y, chapter.current, true, exit);
       frame = requestAnimationFrame(draw);
     };
     const lost = () => {
