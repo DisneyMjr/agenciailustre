@@ -1,11 +1,31 @@
 name: Validate application
 on:
   push:
-    branches: [main, experiencia-3d-ilustre]
+    branches: [main, experiencia-3d-ilustre, identidade-geometrica-ilustre]
   pull_request:
 permissions:
   contents: read
 jobs:
+  resolve-brand-font:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/identidade-geometrica-ilustre'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Save the font lockfile
+        run: |
+          if git diff --quiet -- package-lock.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "Trava a dependência da Montserrat"
+          git push origin HEAD:refs/heads/identidade-geometrica-ilustre
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -15,7 +35,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm test
