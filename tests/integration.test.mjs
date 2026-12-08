@@ -1759,9 +1759,9 @@ test("browser: responsive site, contact confirmation, login and persisted manage
       .getByRole("navigation", { name: "Principal", exact: true })
       .getByRole("link", { name: "Serviços", exact: true })
       .click();
-    await page.getByText("Estratégia de marca", { exact: true }).click();
+    await page.getByText("Gestão de marketing", { exact: true }).click();
     await page
-      .getByText("Clareza para escolher o caminho.", { exact: false })
+      .getByText("Diagnóstico, planejamento e acompanhamento", { exact: false })
       .waitFor();
     assert.equal(
       await page.evaluate(
