@@ -3,8 +3,9 @@ import type { gsap as animationApi } from "gsap";
 
 export function useAgencyMotion() {
   useEffect(() => {
-    const site = document.querySelector<HTMLElement>(".agency-site");
-    if (!site) return;
+    const root = document.querySelector<HTMLElement>(".agency-site");
+    if (!root) return;
+    const site: HTMLElement = root;
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
     let context: ReturnType<typeof animationApi.context> | undefined;
     let revision = 0;
