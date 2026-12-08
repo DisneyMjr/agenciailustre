@@ -9,7 +9,10 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   const response = await page.goto(base);
   if (response.status() !== 200) throw Error("Site unavailable");
-  await page.getByRole("heading", { name: "Agência Ilustre. Marketing que ganha forma.", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "O extraordinário nasce da criatividade.", exact: true }).waitFor();
+  await page.evaluate(() => document.fonts.ready.then(() => {}));
+  if (!(await page.evaluate(() => document.fonts.check('750 24px "Montserrat Variable"'))))
+    throw Error("Montserrat failed to load");
   if (await page.getByRole("button", { name: "Ouvir trilha" }).count()) throw Error("Unexpected play button");
   await page.screenshot({
     path: "test-results/public-site.png",

@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /portal
 Disallow: /api/
+Sitemap: https://agenciailustre.com.br/sitemap.xml

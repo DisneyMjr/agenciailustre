@@ -1,184 +1,86 @@
-import {
-  ArrowUpRight,
-  ArrowRight,
-  Plus,
-  Target,
-  Palette,
-  Send,
-  Globe,
-} from "lucide-react";
-import { IlustreMark } from "./brand-mark";
+import { ArrowUpRight, Plus } from "lucide-react";
 
 export const whatsapp =
   "https://wa.me/5537999129477?text=Ol%C3%A1!%20Quero%20conversar%20sobre%20um%20projeto%20com%20a%20Ilustre.";
+
 export function AgencyAbout() {
   return (
-    <section className="il-about il-container" id="sobre">
-      <h2>Marketing e design <em>para empresas.</em></h2>
-      <div className="il-about-copy">
-        <p>
-          De Nova Serrana, a Ilustre cria identidades visuais, campanhas
-          e sites para empresas que querem apresentar melhor seus produtos
-          e ganhar presença.
-        </p>
-        <a href="#contato" className="il-text-link">
-          Converse com a Ilustre <ArrowUpRight size={18} />
-        </a>
+    <section className="il-about il-container" id="sobre" aria-labelledby="il-about-title">
+      <p className="il-kicker">A agência</p>
+      <div className="il-about-layout">
+        <h2 id="il-about-title" data-il-reveal>Estratégia criativa para marcas que querem <em>ir além.</em></h2>
+        <div className="il-about-copy">
+          <p>Somos uma agência de marketing e publicidade de Nova Serrana. Unimos planejamento, criação e mídia para empresas do Centro-Oeste de Minas que precisam organizar seu marketing e aparecer com consistência.</p>
+          <a href="#contato" className="il-text-link">Converse com a Ilustre <ArrowUpRight size={18} aria-hidden="true" /></a>
+        </div>
       </div>
     </section>
   );
 }
+
 const services = [
-  {
-    n: "01",
-    icon: Target,
-    title: "Estratégia de marca",
-    intro: "Antes de aparecer, saber por quê.",
-    text: "Clareza para escolher o caminho. Diagnóstico, posicionamento e planejamento de comunicação conectados ao momento da sua empresa.",
-    tags: ["Posicionamento", "Planejamento", "Voz da marca"],
-  },
-  {
-    n: "02",
-    icon: Palette,
-    title: "Identidade & design",
-    intro: "Uma presença que é só sua.",
-    text: "Uma linguagem visual para traduzir a essência da marca em identidades, sistemas gráficos e materiais que conversam entre si.",
-    tags: ["Identidade visual", "Direção de arte", "Design"],
-  },
-  {
-    n: "03",
-    icon: Send,
-    title: "Conteúdo & presença",
-    intro: "Sua marca na conversa certa.",
-    text: "Conteúdo, campanhas e planejamento editorial para aproximar sua marca das pessoas com consistência e personalidade.",
-    tags: ["Redes sociais", "Conteúdo", "Campanhas"],
-  },
-  {
-    n: "04",
-    icon: Globe,
-    title: "Experiências digitais",
-    intro: "Da primeira visita à conexão.",
-    text: "Sites e interfaces que apresentam sua empresa com clareza e facilitam o próximo passo do seu público.",
-    tags: ["Sites", "Interfaces", "Experiência"],
-  },
+  { id: "gestao-de-marketing", title: "Gestão de marketing", text: "Diagnóstico, planejamento e acompanhamento para dar direção ao marketing da empresa. Organizamos prioridades, canais, calendário e indicadores." },
+  { id: "publicidade", title: "Publicidade e campanhas", text: "Da ideia à veiculação, criamos campanhas para lançamentos, ações comerciais e presença institucional, com peças que funcionam juntas dentro e fora do digital." },
+  { id: "branding", title: "Branding e design", text: "Posicionamento, identidade visual e materiais de comunicação que ajudam as pessoas a reconhecer sua marca em cada ponto de contato." },
+  { id: "trafego-pago", title: "Gestão de tráfego pago", text: "Planejamos, configuramos e acompanhamos campanhas de mídia paga. Criativos, públicos e orçamento são revisados a partir do que os dados mostram." },
+  { id: "redes-sociais", title: "Gestão de redes sociais", text: "Cuidamos da linha editorial, do calendário e da produção de conteúdo para manter a presença da marca alinhada ao que a empresa quer comunicar." },
+  { id: "audiovisual", title: "Produção audiovisual", text: "Roteiro, fotografia, captação e edição para vídeos institucionais, materiais de campanha e conteúdo que apresenta seu negócio com clareza." },
 ];
+
 export function AgencyServices() {
   return (
-    <section className="il-services" id="servicos">
-      <div className="il-container">
-        <div className="il-section-title">
-          <div>
-            <p className="il-kicker">02 / O QUE FAZEMOS</p>
-            <h2>
-              Uma ideia abre portas.
-              <br />
-              <em>Juntas, elas vão além.</em>
-            </h2>
-          </div>
-          <p>
-            Estratégia e criação trabalhando lado a lado.
-            <br />
-            Da essência da marca à sua presença no mundo.
-          </p>
+    <section className="il-services" id="servicos" aria-labelledby="il-services-title">
+      <div className="il-container il-services-layout">
+        <div className="il-services-intro">
+          <p className="il-kicker">Serviços</p>
+          <h2 id="il-services-title" data-il-reveal>O que a Ilustre <em>faz.</em></h2>
+          <p>Da estratégia à publicação, cada frente resolve uma parte do mesmo trabalho.</p>
         </div>
         <div className="il-service-grid">
           {services.map((item) => (
-            <article className="il-service-card" key={item.n}>
-              <details>
-                <summary>
-                  <span className="il-service-icon"><item.icon size={22} aria-hidden="true" /></span>
-                  <div>
-                    <h3>{item.title}</h3>
-                    <p>{item.intro}</p>
-                  </div>
-                  <Plus size={22} />
-                </summary>
-                <div className="il-service-detail">
-                  <p>{item.text}</p>
-                  <div className="il-service-tags">
-                    {item.tags.map((tag) => (
-                      <span key={tag}>{tag}</span>
-                    ))}
-                  </div>
-                  <a href="#contato">
-                    Conversar sobre esta frente <ArrowUpRight size={17} />
-                  </a>
-                </div>
-              </details>
-            </article>
+            <details className="il-service-card" id={item.id} key={item.id}>
+              <summary>
+                <h3>{item.title}</h3>
+                <Plus size={20} aria-hidden="true" />
+              </summary>
+              <div className="il-service-detail">
+                <p>{item.text}</p>
+                <a className="il-text-link" href="#contato">Pedir orçamento <ArrowUpRight size={16} aria-hidden="true" /></a>
+              </div>
+            </details>
           ))}
         </div>
       </div>
     </section>
   );
 }
+
+const steps = [
+  { title: "Entender", text: "Ouvimos sua equipe e analisamos a marca, o público e o momento do negócio." },
+  { title: "Planejar", text: "Definimos prioridades, mensagens, canais e o que acompanhar em cada fase." },
+  { title: "Criar", text: "Produzimos as peças e acompanhamos as aprovações junto com você." },
+  { title: "Acompanhar", text: "Revisamos os indicadores e ajustamos a estratégia com base no que aconteceu." },
+];
+
 export function AgencyProcess() {
   return (
-    <section className="il-process il-container" id="processo">
+    <section className="il-process il-container" id="processo" aria-labelledby="il-process-title">
       <div className="il-section-title">
         <div>
-          <p className="il-kicker">04 / NOSSO JEITO DE FAZER</p>
-          <h2>
-            Clareza no processo.
-            <br />
-            <em>Liberdade para criar.</em>
-          </h2>
+          <p className="il-kicker">Metodologia</p>
+          <h2 id="il-process-title" data-il-reveal>Como a gente <em>trabalha.</em></h2>
         </div>
-        <IlustreMark size={74} />
+        <p>Você acompanha o projeto da primeira conversa à entrega.</p>
       </div>
-      <div className="il-process-grid">
-        {[
-          {
-            n: "01",
-            title: "Escutar",
-            text: "Entender sua marca, seu momento e o que precisa mudar.",
-          },
-          {
-            n: "02",
-            title: "Conectar",
-            text: "Transformar o diagnóstico em uma direção para a comunicação.",
-          },
-          {
-            n: "03",
-            title: "Criar",
-            text: "Dar forma às ideias e construir a solução junto com você.",
-          },
-          {
-            n: "04",
-            title: "Acompanhar",
-            text: "Organizar entregas, alinhar os próximos passos e manter o diálogo.",
-          },
-        ].map((s) => (
-          <article key={s.n}>
-            <span>{s.n}</span>
-            <h3>{s.title}</h3>
-            <p>{s.text}</p>
-            <ArrowRight size={18} />
-          </article>
+      <ol className="il-process-grid">
+        {steps.map((step, index) => (
+          <li key={step.title}>
+            <span aria-hidden="true">0{index + 1}</span>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </li>
         ))}
-      </div>
-    </section>
-  );
-}
-export function AgencyCTA() {
-  return (
-    <section className="il-cta-strip">
-      <div className="il-container">
-        <IlustreMark size={74} />
-        <h2>
-          Tem uma ideia?
-          <br />
-          <em>Vamos fazer acontecer.</em>
-        </h2>
-        <a
-          href={whatsapp}
-          target="_blank"
-          rel="noreferrer"
-          className="il-button il-dark"
-        >
-          Falar pelo WhatsApp <ArrowUpRight size={19} />
-        </a>
-      </div>
+      </ol>
     </section>
   );
 }

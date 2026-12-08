@@ -3,16 +3,14 @@ import { Meetings, Editorial, PublicBooking } from "./planning";
 import { useAgencyMotion } from "./agency-motion";
 import { ClientLogos, IlustreExperience } from "./ilustre-experience";
 import type { DashboardRouting } from "./admin-framework";
-import { IlustreFilm } from "./ilustre-film";
 import {
   AgencyAbout,
   AgencyServices,
   AgencyProcess,
-  AgencyCTA,
   whatsapp,
 } from "./agency-sections";
 import { PortfolioGallery, PortfolioManager } from "./portfolio";
-import { IlustreMark } from "./brand-mark";
+import { IlustreMark, IlustreWordmark } from "./brand-mark";
 import React, { useState, useEffect, FormEvent, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -44,6 +42,7 @@ import {
   Pencil,
   Archive,
 } from "lucide-react";
+import "@fontsource-variable/montserrat";
 import "./style.css";
 import type { User, Data, Entry, Kind, Summary, DashboardSection } from "./types";
 import {
@@ -143,11 +142,7 @@ function Brand({ light = false }: { light?: boolean }) {
       href="/"
       aria-label="Agência Ilustre, início"
     >
-      <IlustreMark size={35} strokeWidth={2.5} />
-      <span>
-        ilustre<span className="brand-dot">.</span>
-        <small>AGÊNCIA CRIATIVA</small>
-      </span>
+      <IlustreWordmark className="il-wordmark" />
     </a>
   );
 }
@@ -158,6 +153,16 @@ function App() {
     addEventListener("popstate", change);
     return () => removeEventListener("popstate", change);
   }, []);
+  useEffect(() => {
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (portal) {
+      document.title = "Portal | Agência Ilustre";
+      canonical?.removeAttribute("href");
+    } else if (location.pathname.replace(/\/$/, "") === "/privacidade") {
+      document.title = "Privacidade | Agência Ilustre";
+      if (canonical) canonical.href = "https://agenciailustre.com.br/privacidade";
+    }
+  }, [portal]);
   useEffect(() => {
     let dialog: HTMLElement | null = null,
       previous: HTMLElement | null = null;
@@ -266,6 +271,17 @@ function PrivacyPolicy() {
 function Website() {
   useAgencyMotion();
   const [menu, setMenu] = useState(false);
+  const menuToggle = React.useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!menu) return;
+    function close(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setMenu(false);
+      menuToggle.current?.focus();
+    }
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [menu]);
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -296,29 +312,22 @@ function Website() {
         Pular para o conteúdo
       </a>
       <header className="site-header wrap">
-        <Brand />
-        <nav className={menu ? "open" : ""} aria-label="Principal">
+        <Brand light />
+        <nav id="ilustre-menu" className={menu ? "open" : ""} aria-label="Principal">
           <a href="#sobre" onClick={() => setMenu(false)}>
             A agência
           </a>
-          <a href="#servicos" onClick={() => setMenu(false)}>
-            O que fazemos
-          </a>
-          <a href="#trabalhos" onClick={() => setMenu(false)}>
-            Trabalhos
-          </a>
-          <a href="#agendar" onClick={() => setMenu(false)}>
-            Agendar
-          </a>
-          <a href="#processo" onClick={() => setMenu(false)}>
-            Nosso jeito
-          </a>
+          <a href="#servicos" onClick={() => setMenu(false)}>Serviços</a>
+          <a href="#trabalhos" onClick={() => setMenu(false)}>Projetos</a>
+          <a href="#contato" onClick={() => setMenu(false)}>Contato</a>
           <a href="/portal" className="portal-link">
             Área do cliente <ArrowUpRight size={16} />
           </a>
         </nav>
         <button
+          ref={menuToggle}
           className="menu-button icon-button"
+          aria-controls="ilustre-menu"
           aria-label={menu ? "Fechar menu" : "Abrir menu"}
           aria-expanded={menu}
           onClick={() => setMenu(!menu)}
@@ -330,64 +339,32 @@ function Website() {
         <IlustreExperience />
         <AgencyAbout />
         <AgencyServices />
-        <PortfolioGallery request={api} />
-        <ClientLogos />
-        <IlustreFilm />
-        <AgencyCTA />
+        <div className="il-work-chapter">
+          <PortfolioGallery request={api} />
+          <ClientLogos />
+        </div>
         <AgencyProcess />
         <PublicBooking />
-        <section className="portal-promo">
-          <div className="wrap portal-promo-inner">
-            <div>
-              <p className="eyebrow">CRIAR JUNTOS. ACOMPANHAR DE PERTO.</p>
-              <h2>
-                Seu projeto,
-                <br />
-                sempre <em>por perto.</em>
-              </h2>
-              <p>
-                Uma área para acompanhar projetos, consultar tarefas e
-                visualizar os lançamentos vinculados à sua marca.
-              </p>
-              <a className="button pale" href="/portal">
-                Acessar meu espaço <ArrowUpRight size={20} />
-              </a>
-            </div>
-          </div>
-        </section>
-        <section className="contact wrap section" id="contato">
+        <section className="contact il-container" id="contato" aria-labelledby="il-contact-title">
           <div>
-            <p className="eyebrow">06 / VAMOS CONVERSAR</p>
-            <h2>
-              O próximo capítulo
-              <br />
-              pode começar <em>aqui.</em>
-            </h2>
-            <p>
-              Conte um pouco sobre sua marca e o que você quer construir. Vamos
-              conhecer o seu momento.
-            </p>
+            <p className="il-kicker">Orçamento</p>
+            <h2 id="il-contact-title" data-il-reveal>Vamos criar algo <em>extraordinário?</em></h2>
+            <p>Conte o que sua empresa precisa. A gente responde por e-mail para conversar sobre o projeto.</p>
             <a
               className="il-contact-whatsapp"
               href={whatsapp}
               target="_blank"
               rel="noreferrer"
             >
-              <Send size={19} />
-              <span>
-                Prefere uma conversa?<strong>(37) 99912-9477</strong>
-              </span>
-              <ArrowUpRight size={21} />
+              <span>WhatsApp <strong>(37) 99912-9477</strong></span>
+              <ArrowUpRight size={19} aria-hidden="true" />
             </a>
           </div>
           {sent ? (
             <div className="success-block" role="status">
               <CheckCheck size={38} />
               <h3>Conversa iniciada.</h3>
-              <p>
-                Sua mensagem foi recebida. A equipe poderá consultá-la no CRM e
-                responder pelo e-mail informado.
-              </p>
+              <p>Recebemos seu pedido de orçamento. Vamos responder pelo e-mail informado.</p>
               <button className="text-button" onClick={() => setSent(false)}>
                 Enviar outra mensagem <ArrowRight size={17} />
               </button>
@@ -432,18 +409,10 @@ function Website() {
               </label>
               <label className="checkbox">
                 <input type="checkbox" name="consent" required />
-                <span>
-                  Autorizo o uso dos meus dados para responder a este contato.{" "}
-                  <button type="button" onClick={() => setPrivacy(true)}>
-                    Como cuidamos dos dados
-                  </button>
-                </span>
+                <span>Autorizo o uso dos meus dados para responder a este contato.</span>
               </label>
-              {error && (
-                <p className="error" role="alert">
-                  {error}
-                </p>
-              )}
+              <button className="il-privacy-link" type="button" onClick={() => setPrivacy(true)}>Como cuidamos dos dados</button>
+              {error && <p className="error" role="alert">{error}</p>}
               <button className="button dark" disabled={busy}>
                 {busy ? "Enviando..." : "Enviar minha ideia"}
                 <ArrowUpRight size={20} />
@@ -454,22 +423,24 @@ function Website() {
       </main>
       <footer className="site-footer">
         <div className="wrap">
-          <div>
+          <div className="il-footer-brand">
             <Brand light />
-            <p>
-              Estratégia que conecta.
-              <br />
-              Criatividade que deixa marca.
-            </p>
+            <p>Agência de marketing e publicidade<br />Nova Serrana, Minas Gerais</p>
           </div>
-          <div className="footer-links">
-            <a href="#servicos">Nossas frentes</a>
+          <nav className="footer-links" aria-label="Rodapé">
+            <a href="#sobre">A agência</a>
+            <a href="#servicos">Serviços</a>
+            <a href="#trabalhos">Projetos</a>
+            <a href="#agendar">Agendar conversa</a>
+          </nav>
+          <nav className="footer-links" aria-label="Contato e acesso">
+            <a href="#contato">Pedir orçamento</a>
+            <a href={whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>
             <a href="/portal">Área do cliente</a>
             <a href="/privacidade">Privacidade</a>
-          </div>
+          </nav>
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} Agência Ilustre</span>
-            <span>FEITO PARA CONECTAR.</span>
             <a href="#">Voltar ao topo ↑</a>
           </div>
         </div>
@@ -2177,6 +2148,7 @@ function IntegrationView() {
 import "./system.css";
 import "./appearance.css";
 import "./agency.css";
+import "./ilustre-identity.css";
 
 function MauticSync({ entry }: { entry: Entry }) {
   const [ready, setReady] = useState(false),

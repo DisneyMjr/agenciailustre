@@ -6,26 +6,6 @@ on:
 permissions:
   contents: read
 jobs:
-  resolve-brand-font:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/identidade-geometrica-ilustre'
-    permissions:
-      contents: write
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Save the font lockfile
-        run: |
-          if git diff --quiet -- package-lock.json; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          git commit -m "Trava a dependência da Montserrat"
-          git push origin HEAD:refs/heads/identidade-geometrica-ilustre
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -35,10 +15,43 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm install --no-audit --no-fund
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm test
+      - name: Record small visual review thumbnails
+        if: always() && github.ref_name == 'identidade-geometrica-ilustre'
+        run: |
+          node --input-type=module <<'JS'
+          import { existsSync, readFileSync } from 'node:fs';
+          import { chromium } from '@playwright/test';
+          const browser = await chromium.launch({ headless: true });
+          const page = await browser.newPage();
+          for (const [filename, label, width, crop] of [
+            ['ilustre-hero-desktop.jpg', 'desktop', 770, 1000],
+            ['ilustre-hero-mobile.jpg', 'mobile', 380, 844],
+            ['portal-desktop.png', 'portal', 690, 900],
+            ['system-crm-desktop.png', 'admin', 690, 900],
+            ['site-desktop.png', 'full', 400, 6300],
+          ]) {
+            const path = 'test-results/' + filename;
+            if (!existsSync(path)) continue;
+            const url = 'data:image/' + (filename.endsWith('.jpg') ? 'jpeg' : 'png') + ';base64,' + readFileSync(path).toString('base64');
+            const encoded = await page.evaluate(async ({ url, width, crop }) => {
+              const image = new Image();
+              image.src = url;
+              await image.decode();
+              const canvas = document.createElement('canvas');
+              const height = Math.min(crop, image.naturalHeight);
+              canvas.width = width;
+              canvas.height = Math.round(height * width / image.naturalWidth);
+              canvas.getContext('2d').drawImage(image, 0, 0, image.naturalWidth, height, 0, 0, canvas.width, canvas.height);
+              return canvas.toDataURL('image/jpeg', .59).split(',')[1];
+            }, { url, width, crop });
+            for (const chunk of encoded.match(/.{1,3000}/g)) console.log('ILUSTRE_QA_' + label + '=' + chunk);
+          }
+          await browser.close();
+          JS
       - name: Build an isolated Windows preview
         run: |
           mkdir -p preview-package/worker

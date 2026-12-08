@@ -3,68 +3,64 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 export function mountSculpture(host: HTMLDivElement) {
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.55));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.18;
+
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-  camera.position.set(0, 0, 9.9);
-  const room = new RoomEnvironment();
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
+  const environmentScene = new RoomEnvironment();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const environment = pmrem.fromScene(room, 0.035);
+  const environment = pmrem.fromScene(environmentScene, 0.055);
   scene.environment = environment.texture;
-  room.dispose();
+  environmentScene.dispose();
   pmrem.dispose();
 
-  const metal = new THREE.MeshPhysicalMaterial({
-    color: "#6f64a7", metalness: 0.98, roughness: 0.22, clearcoat: 0.7,
-    clearcoatRoughness: 0.18, envMapIntensity: 1.7, side: THREE.DoubleSide,
+  const graphite = new THREE.MeshPhysicalMaterial({
+    color: "#252322", metalness: 0.85, roughness: 0.23, clearcoat: 0.55,
   });
-  const light = new THREE.DirectionalLight("#efe7ff", 3.1);
-  light.position.set(3, 5, 4);
-  scene.add(light);
-  const rim = new THREE.DirectionalLight("#8d38ff", 4.2);
-  rim.position.set(-4, -1, -2);
-  scene.add(rim);
+  const graphiteEdge = new THREE.MeshStandardMaterial({ color: "#64615e", metalness: 0.94, roughness: 0.26 });
+  const orange = new THREE.MeshPhysicalMaterial({
+    color: "#ff6a00", metalness: 0.6, roughness: 0.26, clearcoat: 0.45,
+    emissive: "#ff4500", emissiveIntensity: 0.08,
+  });
+  const orangeEdge = new THREE.MeshStandardMaterial({ color: "#fa7b25", metalness: 0.76, roughness: 0.26 });
+  const key = new THREE.DirectionalLight("#fff1db", 3.4);
+  key.position.set(-5, 4, 4);
+  const glow = new THREE.PointLight("#ff6a00", 20, 16);
+  glow.position.set(1.9, -2.7, 2.5);
+  const rim = new THREE.DirectionalLight("#dedfe0", 2.2);
+  rim.position.set(2.6, 5, -2);
+  scene.add(key, glow, rim);
 
-  // Build two interlocked, tapered bands from the geometry of the Ilustre mark.
   const group = new THREE.Group();
-  const geometry = new THREE.BufferGeometry();
-  const vertices: number[] = [];
-  const indices: number[] = [];
-  const sections = 192;
-  for (let index = 0; index <= sections; index++) {
-    const angle = index / sections * Math.PI * 2;
-    const twist = angle * 1.5;
-    const radius = 1.62 + 0.22 * Math.cos(3 * angle);
-    const width = 0.42 + 0.21 * (1 + Math.cos(3 * angle + 0.7));
-    for (let corner = 0; corner < 12; corner++) {
-      const edge = corner / 12 * Math.PI * 2;
-      const side = Math.cos(edge) * width;
-      const surface = Math.sin(edge) * 0.105;
-      const depth = Math.sin(twist) * side + Math.cos(twist) * surface;
-      const offset = Math.cos(twist) * side - Math.sin(twist) * surface;
-      vertices.push(
-        Math.cos(angle) * (radius + offset),
-        Math.sin(angle) * (radius + offset),
-        0.37 * Math.sin(2 * angle) + depth,
-      );
-      if (index < sections) {
-        const a = index * 12 + corner;
-        const b = index * 12 + (corner + 1) % 12;
-        indices.push(a, b, a + 12, b, b + 12, a + 12);
-      }
-    }
+  const plates: THREE.Mesh<THREE.ExtrudeGeometry, THREE.Material[]>[] = [];
+  const cuts = [
+    { width: 4.6, height: 1.50, x: 0.08, y: -1.02, z: -0.22, depth: 0.28, color: true },
+    { width: 5.15, height: 1.62, x: -0.1, y: -0.31, z: 0.14, depth: 0.42, color: false },
+    { width: 4.70, height: 1.20, x: 0.31, y: 0.39, z: 0.49, depth: 0.23, color: true },
+    { width: 4.10, height: 1.32, x: 0.55, y: 0.93, z: 0.82, depth: 0.41, color: false },
+    { width: 2.30, height: 0.79, x: 0.88, y: 1.70, z: 1.03, depth: 0.25, color: true },
+  ];
+
+  for (const cut of cuts) {
+    const { width, height, depth } = cut;
+    const bevel = 0.046;
+    const shear = height * 0.61;
+    const shape = new THREE.Shape();
+    shape.moveTo(-width / 2 - shear, -height / 2);
+    shape.lineTo(width / 2 - shear, -height / 2);
+    shape.lineTo(width / 2 + shear, height / 2);
+    shape.lineTo(-width / 2 + shear, height / 2);
+    shape.closePath();
+    const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, steps: 1 });
+    const plate = new THREE.Mesh(geometry, cut.color ? [orange, orangeEdge] : [graphite, graphiteEdge]);
+    plate.position.set(cut.x, cut.y, cut.z);
+    plates.push(plate);
+    group.add(plate);
   }
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  const primary = new THREE.Mesh(geometry, metal);
-  const secondary = new THREE.Mesh(geometry, metal);
-  secondary.scale.setScalar(0.72);
-  secondary.rotation.set(0.78, -0.68, 1.05);
-  group.add(primary, secondary);
   scene.add(group);
+  renderer.domElement.setAttribute("aria-hidden", "true");
   host.appendChild(renderer.domElement);
 
   function resize() {
@@ -72,7 +68,7 @@ export function mountSculpture(host: HTMLDivElement) {
     const height = Math.max(host.clientHeight, 1);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    camera.position.z = camera.aspect < 0.9 ? 11.8 : 9.9;
+    camera.position.set(0, 0, Math.max(8.5, 9.5 / camera.aspect));
     camera.updateProjectionMatrix();
   }
   const sizes = new ResizeObserver(resize);
@@ -81,15 +77,17 @@ export function mountSculpture(host: HTMLDivElement) {
 
   return {
     render: (time: number, scroll: number, pulse: number, pointer: number) => {
-      group.rotation.set(-0.24 + scroll * 0.75, 0.14 + time * 0.18 + pointer * 0.18, -0.28 + scroll * 1.2);
-      group.scale.setScalar(1 + scroll * 0.3 + pulse * 0.056);
-      light.intensity = 3.1 + pulse * 1.7;
+      group.rotation.set(0.34 - scroll * 0.32, -0.59 + pointer * 0.24 + scroll * 0.46, 0.69 - scroll * 0.31);
+      group.position.set(0.28 + scroll * 0.41, -0.17 + Math.sin(time * 0.75) * 0.075, 0.1);
+      group.scale.setScalar(1 + scroll * 0.21 + pulse * 0.015);
+      orange.emissiveIntensity = 0.07 + pulse * 0.19;
+      glow.intensity = 20 + pulse * 12;
       renderer.render(scene, camera);
     },
     dispose: () => {
       sizes.disconnect();
-      geometry.dispose();
-      metal.dispose();
+      plates.forEach(mesh => mesh.geometry.dispose());
+      [graphite, graphiteEdge, orange, orangeEdge].forEach(material => material.dispose());
       environment.dispose();
       renderer.dispose();
       renderer.domElement.remove();

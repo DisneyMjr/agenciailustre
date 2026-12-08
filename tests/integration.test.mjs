@@ -1742,7 +1742,7 @@ test("browser: responsive site, contact confirmation, login and persisted manage
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(base);
-    await page.getByRole("heading", { name: "Agência Ilustre. Marketing que ganha forma.", exact: true }).waitFor();
+    await page.getByRole("heading", { name: "O extraordinário nasce da criatividade.", exact: true }).waitFor();
     await page.screenshot({
       path: "test-results/site-desktop.png",
       fullPage: true,
@@ -1756,7 +1756,7 @@ test("browser: responsive site, contact confirmation, login and persisted manage
     await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole("button", { name: "Abrir menu" }).click();
     await page
-      .getByRole("link", { name: "O que fazemos", exact: true })
+      .getByRole("link", { name: "Serviços", exact: true })
       .click();
     await page.getByText("Estratégia de marca", { exact: true }).click();
     await page
@@ -2188,35 +2188,27 @@ test("browser: opening follows scroll and respects reduced motion", async () => 
       };
     });
     await page.goto(base);
-    const opening = page.locator("#filme");
     assert.equal(await page.locator("main > section").first().getAttribute("class"), "ix-hero");
     await page.locator(".ix-hero[data-cinematic-motion]").waitFor();
     await page.locator(".ix-stage[data-webgl] canvas").waitFor();
     await page.screenshot({ path: "test-results/ilustre-hero-desktop.jpg", quality: 70, animations: "disabled" });
     const mute = page.getByRole("button", { name: "Silenciar trilha" });
     assert.equal(await mute.count(), 0);
-    await page.getByRole("heading", { name: "Agência Ilustre. Marketing que ganha forma." }).click();
+    await page.getByRole("heading", { name: "O extraordinário nasce da criatividade." }).click();
     await mute.click();
     await mute.waitFor({ state: "detached" });
     assert.equal(await page.locator("main > section").nth(1).getAttribute("id"), "sobre");
-    await opening.locator(".if-stage").scrollIntoViewIfNeeded();
-    await page.locator("#filme[data-scroll-film]").waitFor();
-    assert.equal(await opening.getByRole("button").count(), 0);
-    assert.equal(await page.locator(".il-cinema,.il-sculpture,.il-service-art").count(), 0);
-    await opening.evaluate((el) => {
-      const travel = el.offsetHeight - el.querySelector(".if-shell").offsetHeight;
-      scrollTo({ top: scrollY + el.getBoundingClientRect().top + travel * 0.52, behavior: "instant" });
-    });
-    await page.locator(".if-device-scene").waitFor();
-    await opening.evaluate(el => scrollTo({ top: scrollY + el.getBoundingClientRect().top, behavior: "instant" }));
-    await page.locator(".if-device-scene").waitFor({ state: "hidden" });
-    await opening.locator(".if-cover-copy").waitFor();
+    assert.equal(await page.locator("#servicos details").count(), 6);
+    await page.locator("#publicidade summary").click();
+    assert.equal(await page.locator("#publicidade").getAttribute("open"), "");
+    for (const id of ["sobre", "servicos", "trabalhos", "processo", "agendar", "contato"]) {
+      await page.locator("#" + id).waitFor();
+    }
     await page.getByRole("link", { name: "Converse com a Ilustre" }).focus();
     assert.ok(await page.evaluate(() => document.activeElement.textContent.includes("Converse")));
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.locator("#filme[data-scroll-film]").waitFor({ state: "detached" });
-    assert.equal(await page.locator(".ix-stage canvas").count(), 0);
-    await opening.locator(".if-cover-copy").waitFor();
+    await page.locator(".ix-stage canvas").waitFor({ state: "detached" });
+    await page.locator(".ix-fallback").waitFor();
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await page.screenshot({ path: "test-results/ilustre-hero-mobile.jpg", quality: 70, animations: "disabled" });

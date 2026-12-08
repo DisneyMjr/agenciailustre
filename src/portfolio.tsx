@@ -75,18 +75,10 @@ export function PortfolioGallery({ request }: { request: Request }) {
     <section className="il-portfolio il-container" id="trabalhos">
       <div className="il-section-title">
         <div>
-          <p className="il-kicker">03 / IDEIAS QUE GANHAM FORMA</p>
-          <h2>
-            O próximo trabalho
-            <br />
-            pode ser <em>o seu.</em>
-          </h2>
+          <p className="il-kicker">Portfólio</p>
+          <h2 data-il-reveal>Projetos <em>Ilustre.</em></h2>
         </div>
-        <p>
-          Conheça os projetos publicados pela Ilustre.
-          <br />
-          Cada marca tem uma história para contar.
-        </p>
+        <p>Trabalhos publicados pela equipe da Ilustre.</p>
       </div>
       {error ? (
         <p role="status" className="il-empty-work">
@@ -105,11 +97,7 @@ export function PortfolioGallery({ request }: { request: Request }) {
                     height="600"
                     loading="lazy"
                   />
-                ) : (
-                  <div className="il-work-placeholder" aria-hidden="true">
-                    <span>{row.title.slice(0, 1)}</span>
-                  </div>
-                )}
+                ) : null}
                 <div className="il-work-copy">
                   <span>{row.category}</span>
                   <h3>{row.title}</h3>
@@ -136,24 +124,7 @@ export function PortfolioGallery({ request }: { request: Request }) {
         </>
       ) : (
         <div className="il-empty-work">
-          <span className="il-empty-orbit" aria-hidden="true">
-            ↗
-          </span>
-          <div>
-            <h3>
-              {loading
-                ? "Preparando nossa seleção…"
-                : "Toda marca tem um próximo capítulo."}
-            </h3>
-            <p>
-              {loading
-                ? "Carregando os projetos publicados."
-                : "Conte o que você quer construir. Vamos pensar no caminho juntos."}
-            </p>
-          </div>
-          <a className="il-button il-outline" href="#contato">
-            Vamos criar? <ArrowUpRight size={17} />
-          </a>
+          <p role="status">{loading ? "Carregando projetos…" : "Os projetos publicados aparecem aqui."}</p>
         </div>
       )}
     </section>

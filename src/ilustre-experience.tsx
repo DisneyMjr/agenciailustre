@@ -110,7 +110,7 @@ export function IlustreExperience() {
           scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: 0.6 },
         });
         gsap.to(".ix-stage", {
-          yPercent: 18, ease: "none",
+          yPercent: 11, opacity: 0.34, ease: "none",
           scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: 0.6 },
         });
       }, root);
@@ -159,17 +159,18 @@ export function IlustreExperience() {
   return (
     <section ref={hero} className="ix-hero" aria-labelledby="ix-title">
       <div className="ix-stage" ref={stage} aria-hidden="true">
-        <img src="/brand/ilustre-symbol.svg" alt="" className="ix-fallback" />
+        <img src="/brand/geometric-poster.svg" alt="" width="800" height="720" className="ix-fallback" fetchPriority="high" />
       </div>
       <div className="ix-inner">
-        <p className="ix-kicker">Agência Ilustre · Nova Serrana, MG</p>
-        <h1 id="ix-title" aria-label="Agência Ilustre. Marketing que ganha forma.">
-          <span className="ix-title-line"><span>Marketing</span></span>
-          <span className="ix-title-line"><span>que ganha <em>forma.</em></span></span>
+        <p className="ix-kicker">Marketing e publicidade · Nova Serrana, MG</p>
+        <h1 id="ix-title">
+          <span className="ix-title-line"><span>O extraordinário</span></span>{" "}
+          <span className="ix-title-line"><span>nasce da</span></span>{" "}
+          <span className="ix-title-line"><span><em>criatividade.</em></span></span>
         </h1>
         <div className="ix-intro">
-          <p>Gestão de marketing, design e publicidade para empresas.</p>
-          <a href="#contato">Vamos conversar <ArrowUpRight size={19} /></a>
+          <p>Gestão de marketing, criação e mídia para empresas do Centro-Oeste de Minas.</p>
+          <a href="#contato">Fale com a gente <ArrowUpRight size={19} aria-hidden="true" /></a>
         </div>
         <div className="ix-bottom">
           <a href="#sobre" aria-label="Conhecer a agência"><ArrowDown size={20} /></a>
@@ -197,7 +198,7 @@ export function ClientLogos() {
   if (!items.length) return null;
   return (
     <section className="ix-clients il-container" id="clientes" aria-labelledby="ix-clients">
-      <h2 id="ix-clients">Marcas que trabalham com a <em>Ilustre.</em></h2>
+      <h2 id="ix-clients" data-il-reveal>Marcas que trabalham com a <em>Ilustre.</em></h2>
       <ul>
         {items.map(item => {
           const image = <img src={item.image} alt={item.name} width={200} height={86} loading="lazy" />;

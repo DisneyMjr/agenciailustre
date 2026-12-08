@@ -12,6 +12,17 @@ import type { DashboardSection, User } from "./types";
 
 type AdminRoute = { key: DashboardSection; label: string };
 
+const ilustreTheme = {
+  typography: { fontFamily: '"Montserrat Variable", Montserrat, Arial, sans-serif' },
+  shape: { borderRadius: 6 },
+  palette: {
+    primary: { main: "#a64100", contrastText: "#fff" },
+    secondary: { main: "#ff6a00", contrastText: "#0b0b0b" },
+    background: { default: "#f6f4ef", paper: "#fffdf9" },
+    text: { primary: "#0b0b0b", secondary: "#4e5051" },
+  },
+};
+
 const base = "/api/admin/client-logos";
 
 async function logoRequest<T>(path = "", method = "GET", data?: unknown): Promise<T> {
@@ -169,7 +180,7 @@ export default function AdminFramework({
   }, [Layout, user, onLogout, routes]);
 
   return (
-    <Admin title="Painel Ilustre" disableTelemetry authProvider={auth} dataProvider={logoProvider} loginPage={false} requireAuth dashboard={Blank} layout={AdminLayout}>
+    <Admin title="Painel Ilustre" lightTheme={ilustreTheme} defaultTheme="light" disableTelemetry authProvider={auth} dataProvider={logoProvider} loginPage={false} requireAuth dashboard={Blank} layout={AdminLayout}>
       <CustomRoutes>
         {routes.filter(route => route.key !== "overview" && route.key !== "client-logos").map(route =>
           <Route key={route.key} path={"/" + route.key} element={route.key === "home-soundtrack" ? <HomeSoundtrack /> : <Blank />} />,
