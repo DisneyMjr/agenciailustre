@@ -62,3 +62,8 @@
 :root { --brand-primary: #a64100; --brand-accent: #ff6a00; --brand-paper: #f6f4ef; }
 .dashboard .workspace-welcome { background: linear-gradient(120deg,#fffdf9,#fae4d2); border-color: #dfcab9; color: #0b0b0b; }
 .dashboard :is(.welcome-stamp,.live-label) { color: #a64100; }
+
+.dashboard .sidebar nav button { color: #d7d4ce; }
+.dashboard .sidebar nav button:hover { color: var(--ilustre-paper); background: #2c2925; }
+.dashboard .sidebar nav button.active:hover { color: var(--ilustre-black); background: #ffd1ae; }
+.dashboard .sidebar .sidebar-note p { color: #d7d4ce; }

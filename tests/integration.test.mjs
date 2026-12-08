@@ -1756,6 +1756,7 @@ test("browser: responsive site, contact confirmation, login and persisted manage
     await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole("button", { name: "Abrir menu" }).click();
     await page
+      .getByRole("navigation", { name: "Principal", exact: true })
       .getByRole("link", { name: "Serviços", exact: true })
       .click();
     await page.getByText("Estratégia de marca", { exact: true }).click();

@@ -232,3 +232,9 @@
   html { scroll-behavior: auto; }
   .agency-site :is(.il-service-card summary svg, .il-work-card img) { transition: none; }
 }
+
+.agency-site .il-booking .planning-empty {
+  background: #ebe7df;
+  border: 1px solid #d3cfc5;
+  box-shadow: none;
+}
