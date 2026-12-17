@@ -1,3 +1,4 @@
+import { HomePosts } from "./home-posts";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, VolumeX } from "lucide-react";
 import type { UploadedTrack } from "./home-soundtrack";
@@ -103,7 +104,7 @@ export function IlustreExperience() {
       if (sculpture) host.setAttribute("data-webgl", "");
       const scene = { scroll: 0 };
       const timeline = gsap.context(() => {
-        gsap.from(".ix-title-line > span", { yPercent: 70, duration: 0.95, stagger: 0.115, ease: "power4.out" });
+        gsap.from(".ix-title-line > span", { rotation: -6, skewX: -12, yPercent: 105, duration: 0.95, stagger: 0.115, ease: "power4.out" });
         gsap.from(".ix-intro", { y: 18, opacity: 0, delay: 0.27, duration: 0.65 });
         gsap.to(scene, {
           scroll: 1, ease: "none",
@@ -123,6 +124,7 @@ export function IlustreExperience() {
         const pulse = audio.current?.pulse() ?? 0;
         root.style.setProperty("--ix-pulse", pulse.toFixed(3));
         sculpture?.render(time, scene.scroll, pulse, pointer);
+        root.style.setProperty("--travel", String(scene.scroll));
       };
       gsap.ticker.add(tick);
       root.setAttribute("data-cinematic-motion", "");
@@ -136,6 +138,7 @@ export function IlustreExperience() {
         host.removeEventListener("webglcontextlost", loseContext, true);
         loseContext();
         root.style.removeProperty("--ix-pulse");
+        root.style.removeProperty("--travel");
         root.removeAttribute("data-cinematic-motion");
       };
     };
@@ -161,6 +164,7 @@ export function IlustreExperience() {
       <div className="ix-stage" ref={stage} aria-hidden="true">
         <img src="/brand/ilustre-symbol.svg" alt="" className="ix-fallback" />
       </div>
+      <HomePosts />
       <div className="ix-inner">
         <p className="ix-kicker">Agência Ilustre · Nova Serrana, MG</p>
         <h1 id="ix-title" aria-label="Agência Ilustre. Marketing que ganha forma.">

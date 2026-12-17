@@ -172,7 +172,7 @@ export function PortfolioManager({ request }: { request: Request }) {
   async function load() {
     setLoading(true);
     try {
-      const r = await request("/admin/portfolio?page=" + page);
+      const r = await request("/admin/portfolio?campaign=1&page=" + page);
       setRows(r.portfolio);
       setMore(r.more);
     } catch (e) {
@@ -452,10 +452,10 @@ export function PortfolioManager({ request }: { request: Request }) {
                   type="checkbox"
                   defaultChecked={initial?.featured ?? false}
                 />
-                Mostrar como destaque
+                Mostrar como destaque no carrossel da home
               </label>
               <p className="subtle-note">
-                Publique somente imagens e trabalhos que você tem autorização
+                A abertura exibe até seis destaques publicados com imagem, priorizando os mais recentes. Publique somente imagens e trabalhos que você tem autorização
                 para divulgar. As imagens não são usadas para reconhecimento de
                 pessoas.
               </p>

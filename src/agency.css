@@ -1,12 +1,12 @@
 /* Public agency presentation. Selectors are scoped so the management app stays intact. */
 .agency-site {
-  --il-ink: #16131d;
-  --il-paper: #f4f0f7;
-  --il-purple: #b896f2;
-  --il-orange: #9f4fe6;
+  --il-ink: #0b0b0b;
+  --il-paper: #f6f4ef;
+  --il-purple: #ff6a00;
+  --il-orange: #ff6a00;
   --il-line: #ffffff20;
   background: var(--il-ink);
-  color: #f8f5fb;
+  color: #f6f4ef;
   overflow: clip;
 }
 .agency-site h2 {
@@ -23,7 +23,7 @@
   letter-spacing: -0.035em;
 }
 .agency-site .site-header {
-  background: #eee9f3;
+  background: #f6f4ef;
   width: 100%;
   height: 100px;
   padding-inline: 4vw;
@@ -84,7 +84,7 @@
 .il-hero-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #eee9f3 0%, #eee9f3dd 14%, #eee9f300 43%);
+  background: linear-gradient(90deg, #f6f4ef 0%, #f6f4efdd 14%, #f6f4ef00 43%);
   z-index: -1;
 }
 .il-hero-intro {
@@ -269,7 +269,7 @@
   color: var(--il-purple);
 }
 .il-ribbon .bulb-filament {
-  stroke: #9f4fe6;
+  stroke: #ff6a00;
 }
 .il-about {
   display: grid;
@@ -1196,7 +1196,7 @@
     object-position: 65% 30%;
   }
   .il-hero-shade {
-    background: linear-gradient(90deg, #eee9f3ed, #eee9f300 55%);
+    background: linear-gradient(90deg, #f6f4efed, #f6f4ef00 55%);
   }
   .il-hero-intro {
     top: 37px;
@@ -1341,7 +1341,7 @@
     padding-inline: 21px;
   }
   .agency-site .site-header nav.open {
-    background: #eee9f3;
+    background: #f6f4ef;
     color: #302139;
     top: 85px;
     gap: 0;
@@ -1375,9 +1375,9 @@
   .il-hero-shade {
     background: linear-gradient(
       180deg,
-      #eee9f3 0%,
-      #eee9f300 38%,
-      #eee9f300 58%,
+      #f6f4ef 0%,
+      #f6f4ef00 38%,
+      #f6f4ef00 58%,
       #e4daee 81%,
       #e4daee 100%
     );
@@ -1748,10 +1748,10 @@
 
 /* Black and violet art direction, including touch and reduced-motion variants. */
 .agency-site {
-  --il-ink: #0d0b12;
-  --il-purple: #c3a1ff;
-  --il-orange: #a477ee;
-  --il-paper: #17121f;
+  --il-ink: #0b0b0b;
+  --il-purple: #ff6a00;
+  --il-orange: #ff6a00;
+  --il-paper: #0b0b0b;
 }
 .agency-site .site-header {
   background: #100c16;
@@ -1765,7 +1765,7 @@
 }
 .agency-site .brand-dot,
 .agency-site .bulb-filament {
-  color: #c3a1ff;
+  color: #ff6a00;
   stroke: currentColor;
 }
 .agency-site .brand > svg {
@@ -1793,12 +1793,12 @@
   text-shadow: 0 2px 30px #08050c55;
 }
 .agency-site .il-hero h1 em {
-  color: #c3a1ff;
+  color: #ff6a00;
 }
 .agency-site .il-hero h1 svg,
 .agency-site .il-hero-bottom,
 .agency-site .il-hero-bottom a {
-  color: #c3a1ff;
+  color: #ff6a00;
 }
 .agency-site .il-light-object {
   color: #5a268f;
@@ -1807,7 +1807,7 @@
   color: #482365;
 }
 .agency-site .il-services {
-  background: #17121f;
+  background: #0b0b0b;
   color: #f3eaff;
 }
 .agency-site .il-service-card {
@@ -2080,7 +2080,7 @@
   display: grid;
   flex: 0 0 38px;
   place-items: center;
-  color: #c39bec;
+  color: #ff6a00;
 }
 .agency-site .il-service-card summary {
   padding-inline: 12px;
@@ -2094,4 +2094,15 @@
     transform: translateY(calc(16px * (1 - var(--il-chapter, var(--il-arrival, 1)))));
     opacity: calc(0.82 + 0.18 * var(--il-chapter, var(--il-arrival, 1)));
   }
+}
+
+.agency-site .il-service-card summary {transition:padding .35s,background .35s}
+.agency-site .il-service-card summary:is(:hover,:focus-visible) {background:#ff6a00;color:#0b0b0b;padding-inline:3vw}
+@media(prefers-reduced-motion:no-preference){
+  .agency-site[data-scroll-motion] .il-section-title h2 {
+    transform-origin:left bottom;
+    transform:translateY(calc(48px * (1 - var(--il-chapter,1)))) skewY(calc(-6deg * (1 - var(--il-chapter,1))));
+  }
+  .agency-site .il-work-card img {transition:transform .65s}
+  .agency-site .il-work-card:hover img {transform:perspective(950px) rotateY(-8deg) scale(.97)}
 }

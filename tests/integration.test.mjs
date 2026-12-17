@@ -2559,3 +2559,28 @@ test("browser: upload PDF, draw signature and download a readable receipt", asyn
   }
 });
 
+
+test("home: navigate campaign on touch and desktop", async () => {
+  const { chromium } = await import("@playwright/test");
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const width of [390, 1440]) {
+      const page = await browser.newPage({
+        viewport: { width, height: 900 }, hasTouch: width === 390,
+        reducedMotion: "reduce",
+      });
+      await page.goto(base);
+      const link = page.locator(".ix-controls a");
+      await link.waitFor();
+      const initial = await link.innerText();
+      const next = page.getByRole("button", { name: "Próximo post", exact: true });
+      if (width === 390) await next.tap();
+      else await next.click();
+      assert.notEqual(await link.innerText(), initial);
+      await next.press("ArrowLeft");
+      assert.equal(await link.innerText(), initial);
+      assert.ok(await page.locator(".ix-controls").evaluate(el => el.getBoundingClientRect().right <= innerWidth));
+      await page.close();
+    }
+  } finally { await browser.close(); }
+});

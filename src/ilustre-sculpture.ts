@@ -17,13 +17,13 @@ export function mountSculpture(host: HTMLDivElement) {
   pmrem.dispose();
 
   const metal = new THREE.MeshPhysicalMaterial({
-    color: "#6f64a7", metalness: 0.98, roughness: 0.22, clearcoat: 0.7,
+    color: "#ff6500", metalness: 0.98, roughness: 0.22, clearcoat: 0.7,
     clearcoatRoughness: 0.18, envMapIntensity: 1.7, side: THREE.DoubleSide,
   });
-  const light = new THREE.DirectionalLight("#efe7ff", 3.1);
+  const light = new THREE.DirectionalLight("#fff4e4", 3.1);
   light.position.set(3, 5, 4);
   scene.add(light);
-  const rim = new THREE.DirectionalLight("#8d38ff", 4.2);
+  const rim = new THREE.DirectionalLight("#ffdec1", 4.2);
   rim.position.set(-4, -1, -2);
   scene.add(rim);
 
@@ -81,7 +81,7 @@ export function mountSculpture(host: HTMLDivElement) {
 
   return {
     render: (time: number, scroll: number, pulse: number, pointer: number) => {
-      group.rotation.set(-0.24 + scroll * 0.75, 0.14 + time * 0.18 + pointer * 0.18, -0.28 + scroll * 1.2);
+      group.rotation.set(-0.24 + scroll * 0.75, 0.14 + scroll * 1.7 + time * 0.18 + pointer * 0.18, -0.28 + scroll * 1.2);
       group.scale.setScalar(1 + scroll * 0.3 + pulse * 0.056);
       light.intensity = 3.1 + pulse * 1.7;
       renderer.render(scene, camera);
