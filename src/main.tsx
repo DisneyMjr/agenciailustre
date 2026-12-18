@@ -292,10 +292,20 @@ function Website() {
   }
   return (
     <div className="agency-site">
+      <div className="loading-screen ui-orange" aria-hidden="true">
+        <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M51 6L60 35L94 26L68 52L85 84L51 65L20 90L30 55L5 33L40 36Z"/>
+          <path d="M47 49Q52 41 58 48Q65 63 47 66C23 68 19 35 41 26C72 12 95 49 74 76C49 106 1 77 11 39Q20 6 60 8"/>
+          <g><path d="M49 9C99 3 108 87 52 91C-3 95-5 16 49 9ZM36 33L34 45M64 31L62 43M27 57Q53 90 74 55"/></g>
+          <path d="M42 37C11 7 77-11 60 35C102 7 109 74 66 57C92 96 27 110 41 65C-3 94-5 22 42 37ZM49 45Q61 47 51 55Q40 55 49 45"/>
+          <path d="M13 45C15 7 74-4 88 36L69 28M88 36L89 14M87 54C82 99 23 103 11 63L32 72M11 63L10 86"/>
+        </svg>
+      </div>
       <a className="skip" href="#conteudo">
         Pular para o conteúdo
       </a>
-      <header className="site-header wrap">
+      <header className="site-header wrap promo-header promo-header--expanded" data-page-header-theme="orange">
+        <span className="promo-header__previous-bg" aria-hidden="true" />
         <Brand />
         <nav className={menu ? "open" : ""} aria-label="Principal">
           <a href="#sobre" onClick={() => setMenu(false)}>

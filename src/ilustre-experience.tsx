@@ -168,7 +168,18 @@ export function IlustreExperience() {
       <div className="ix-inner">
         <p className="ix-kicker">Agência Ilustre · Nova Serrana, MG</p>
         <h1 id="ix-title" aria-label="Agência Ilustre. Marketing que ganha forma.">
-          <span className="ix-title-line"><span>Ilustre</span></span>
+          <span className="ix-title-line"><span>
+            <svg viewBox="0 0 798 435" preserveAspectRatio="none" aria-hidden="true">
+              <path fill="white" fillRule="evenodd" d="M0 5H49V403H0Z
+M63 5H112V371H156V419H63Z
+M167 5H216V373Q216 387 228 387Q240 387 240 373V5H289V372Q289 435 228 435Q167 435 167 372Z
+M301 58Q301 0 361 0Q421 0 421 58V155H372V58Q372 46 361 46Q350 46 350 58V135C350 171 421 208 421 255V348Q421 411 361 411Q301 411 301 348V249H350V350Q350 363 361 363Q372 363 372 350V269C372 232 301 198 301 146Z
+M432 5H547V53H514V373H465V53H432Z
+M558 5H620Q679 5 679 63V147Q679 185 643 190Q675 193 676 222L687 348H637L628 225Q627 214 617 214H607V348H558Z
+M607 51V169H617Q630 169 630 153V66Q630 51 617 51Z
+M697 5H798V52H746V144H790V191H746V268H798V316H697Z" />
+            </svg>
+          </span></span>
         </h1>
         <div className="ix-intro">
           <p>Marketing que ganha forma.</p>

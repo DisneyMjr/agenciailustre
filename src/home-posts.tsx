@@ -42,8 +42,10 @@ export function HomePosts() {
     setPaused(true);
     setStep(n => n + delta);
   }
-  return <div ref={host} className="ix-posts" role="region" aria-label="Artes da Ilustre"
+  return <div ref={host} className="ix-posts" role="region" tabIndex={0} aria-label={"Artes da Ilustre. " + post.title + ". Setas para navegar, espaço para pausar ou retomar e Enter para abrir."}
     onKeyDown={e => {
+      if (e.key === " ") { e.preventDefault(); setPaused(v => !v); }
+      if (e.key === "Enter") window.open(post.project_url || post.image_url!, "_blank", "noopener,noreferrer");
       if (e.key === "ArrowLeft") move(-1);
       if (e.key === "ArrowRight") move(1);
     }}>
@@ -53,23 +55,18 @@ export function HomePosts() {
       onPointerUp={e => {
         if (start.current !== null && Math.abs(start.current - e.clientX) > 28)
           move(Math.sign(start.current - e.clientX));
+        else if (start.current !== null) setPaused(v => !v);
         start.current = null;
       }}>
       <div className="ix-ring" data-step={step} data-paused={paused} style={{transform: "rotateY(" + (-360 * step / count) + "deg)"}}>
         {posts.map((item, i) => <img key={item.id} src={item.image_url!} alt="" draggable={false}
           onError={() => setPosts(list => list.filter(row => row.id !== item.id))}
-          style={{transform: "rotateY(" + (360 * i / count) + "deg) translateZ(" +
+          style={{opacity: .22+.78*Math.max(0,Math.cos((i-step)*2*Math.PI/count)),transform: "rotateY(" + (360 * i / count) + "deg) translateZ(" +
             (count < 2 ? "0px" : count < 5 ? "var(--depth)" : "calc(var(--depth) * 1.32)") + ") rotateY(" + (360 * (step - i) / count + 27 * Math.sin((i - step) * 2 * Math.PI / count)) + "deg)"}} />)}
       </div>
     </div>
-    <div className="ix-controls">
-      {count > 1 && <button aria-label="Post anterior" onClick={() => move(-1)}>←</button>}
-      <a href={post.project_url || post.image_url!} target="_blank" rel="noopener noreferrer"
-        onFocus={() => setPaused(true)}>{post.title} ↗</a>
-      {count > 1 && <>
-        <button aria-label={paused ? "Retomar carrossel" : "Pausar carrossel"} onClick={() => setPaused(v => !v)}>{paused ? "▶" : "Ⅱ"}</button>
-        <button aria-label="Próximo post" onClick={() => move(1)}>→</button>
-      </>}
-    </div>
+    <a className="ix-art-link" href={post.project_url || post.image_url!} target="_blank" rel="noopener noreferrer">
+      Abrir {post.title}
+    </a>
   </div>;
 }

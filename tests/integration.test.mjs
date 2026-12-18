@@ -2191,7 +2191,7 @@ test("browser: opening follows scroll and respects reduced motion", async () => 
     const opening = page.locator("#filme");
     assert.equal(await page.locator("main > section").first().getAttribute("class"), "ix-hero");
     await page.locator(".ix-hero[data-cinematic-motion]").waitFor();
-    await page.locator(".ix-stage[data-webgl] canvas").waitFor();
+    await page.locator(".ix-stage[data-webgl] canvas:not(.ix-shadow)").waitFor();
     await page.screenshot({ path: "test-results/ilustre-hero-desktop.jpg", quality: 70, animations: "disabled" });
     const mute = page.getByRole("button", { name: "Silenciar trilha" });
     assert.equal(await mute.count(), 0);
@@ -2577,16 +2577,21 @@ test("home: navigate campaign on touch and desktop", async () => {
         reducedMotion: "reduce",
       });
       await page.goto(base);
-      const link = page.locator(".ix-controls a");
-      await link.waitFor();
-      const initial = await link.innerText();
-      const next = page.getByRole("button", { name: "Próximo post", exact: true });
-      if (width === 390) await next.tap();
-      else await next.click();
-      assert.notEqual(await link.innerText(), initial);
-      await next.press("ArrowLeft");
-      assert.equal(await link.innerText(), initial);
-      assert.ok(await page.locator(".ix-controls").evaluate(el => el.getBoundingClientRect().right <= innerWidth));
+      const carousel = page.locator(".ix-posts");
+      await carousel.waitFor();
+      assert.equal(await page.locator(".ix-controls").count(),0);
+      const ring = page.locator(".ix-ring");
+      await page.waitForSelector('.ix-ring[data-paused="true"]');
+      const initial = await ring.getAttribute("data-step");
+      if (width === 390) {
+        await page.locator(".ix-orbit").tap();
+        assert.equal(await ring.getAttribute("data-paused"),"false");
+        await page.locator(".ix-orbit").tap();
+      }
+      await carousel.press("ArrowRight");
+      assert.notEqual(await ring.getAttribute("data-step"),initial);
+      await carousel.press("ArrowLeft");
+      assert.equal(await ring.getAttribute("data-step"),initial);
       await page.close();
     }
   } finally { await browser.close(); }

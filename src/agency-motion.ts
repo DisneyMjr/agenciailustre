@@ -17,7 +17,65 @@ export function useAgencyMotion() {
     const main = site.querySelector<HTMLElement>("#conteudo")!;
     const enabled = matchMedia("(prefers-reduced-motion:no-preference) and (min-height:380px)");
     const sheets = Array.from(main.querySelectorAll<HTMLElement>(":scope > section"));
+    const loading=site.querySelector<HTMLElement>(".loading-screen");
+    let firstPaint=0;
+    const reveal=() => loading?.setAttribute("data-loaded","");
+    const timeout=window.setTimeout(reveal,1600);
+    const ready=new MutationObserver(()=>{
+      if(site.querySelector(".ix-stage[data-cards]")) {
+        firstPaint=requestAnimationFrame(reveal);
+        ready.disconnect();
+      }
+    });
+    const stage=site.querySelector(".ix-stage");
+    if(stage) ready.observe(stage,{attributes:true,attributeFilter:["data-cards"]});
+    if(preference.matches || location.hash) reveal();
+    const header = site.querySelector<HTMLElement>(".promo-header")!;
+    const previousBg = header.querySelector<HTMLElement>(".promo-header__previous-bg")!;
+    let slide: Animation | undefined;
+    const themeOf = (section: HTMLElement) =>
+      section.matches(".ix-hero,.il-cta-strip") ? "orange" :
+      section.matches(".il-services,.portal-promo,.il-film") ? "paper" : "ink";
+    function updateHeader() {
+      const expanded = scrollY <= 8;
+      header.classList.toggle("promo-header--expanded",expanded);
+      let active=sheets[0];
+      for (const section of sheets) {
+        // The midpoint of the leading edge stays at its natural layout position.
+        const rect=section.getBoundingClientRect();
+        const angle=parseFloat(section.style.getPropertyValue("--sheet-angle")) || 0;
+        const top=rect.top+Math.abs(Math.sin(angle*Math.PI/180))*section.offsetWidth/2;
+        if (top <= 34) active=section;
+      }
+      for(const link of Array.from(header.querySelectorAll<HTMLAnchorElement>("nav a[href^='#']"))) {
+        if (link.hash==="#"+active.id) link.setAttribute("aria-current","location");
+        else link.removeAttribute("aria-current");
+      }
+      const next=themeOf(active);
+      if (header.dataset.pageHeaderTheme===next) return;
+      slide?.cancel();
+      previousBg.style.backgroundColor=getComputedStyle(header).backgroundColor;
+      header.dataset.pageHeaderTheme=next;
+      if(!preference.matches) slide=previousBg.animate(
+        [{transform:"translateY(0)"},{transform:"translateY(-101%)"}],
+        {duration:430,easing:"cubic-bezier(.3,0,.15,1)"}
+      );
+    }
+    function followAnchor(event: MouseEvent) {
+      if (!enabled.matches || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      const link=(event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!link?.hash) return;
+      const index=sheets.findIndex(sheet=>sheet.id===link.hash.slice(1));
+      if (index<0) return;
+      event.preventDefault();
+      if(location.hash!==link.hash) history.pushState(null,"",link.hash);
+      const top=scrollY+main.getBoundingClientRect().top+sheets.slice(0,index).reduce((sum,s)=>sum+s.offsetHeight,0);
+      window.scrollTo({top,behavior:"smooth"});
+    }
+    site.addEventListener("click",followAnchor);
     const reset = (sheet: HTMLElement) => {
+      sheet.style.removeProperty("--sheet-x");
+      sheet.style.removeProperty("--sheet-offset");
       sheet.style.removeProperty("--sheet-angle");
       sheet.style.removeProperty("--sheet-stop");
       sheet.removeAttribute("data-covered");
@@ -31,12 +89,14 @@ export function useAgencyMotion() {
       // longer tell us where the section started in the document.
       const sizes = sheets.map(sheet => sheet.offsetHeight);
       let y = main.getBoundingClientRect().top;
-      const angle = innerWidth < 700 ? 15 : 10;
+
       sheets.forEach((sheet, i) => {
         const distance = clamp(y / height);
-        // Keep the edge level until it enters. Peak tilt occurs mid-crossing.
-        const tilt = curve(Math.min(1,distance/.62)) * curve(Math.min(1,(1-distance)/.38));
-        const rotation = angle * (i % 2 ? -1 : 1) * tilt;
+        const tilt = i ? curve(distance) : 0;
+        const rotation = 15 * tilt;
+        const offscreen = curve(clamp((distance-.6)/.4));
+        sheet.style.setProperty("--sheet-offset", (17*offscreen).toFixed(3)+"vw");
+        sheet.style.setProperty("--sheet-x", (8.61*tilt).toFixed(3)+"%");
         sheet.style.setProperty("--sheet-stop", Math.min(0,height-sizes[i])+"px");
         sheet.style.setProperty("--sheet-angle", rotation.toFixed(3)+"deg");
         y += sizes[i];
@@ -56,6 +116,7 @@ export function useAgencyMotion() {
       if (dirty) {
         const height = window.innerHeight;
         positionSheets(height);
+        updateHeader();
         targets[0] = curve(clamp((height * 0.94 - about.getBoundingClientRect().top) / (height * 0.67)));
         for (const [index, chapter] of chapters.entries()) {
           const y = chapter.parentElement!.getBoundingClientRect().top;
@@ -108,6 +169,11 @@ export function useAgencyMotion() {
       cancelAnimationFrame(frame);
       sizes.disconnect();
       additions.disconnect();
+      clearTimeout(timeout);
+      cancelAnimationFrame(firstPaint);
+      ready.disconnect();
+      slide?.cancel();
+      site.removeEventListener("click",followAnchor);
       sheets.forEach(reset);
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
