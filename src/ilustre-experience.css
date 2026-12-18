@@ -228,3 +228,10 @@
  .agency-site :is(h2,h3):hover{animation:il-title-sway .52s ease-in-out}
  @keyframes il-title-sway{0%,100%{rotate:0deg}30%{rotate:-1.7deg}65%{rotate:1deg}}
 }
+
+/* Keep the opening readable before the card feed and GPU are ready. */
+.agency-site #conteudo > section.ix-hero {background:#f4793a!important}
+.ix-hero::after {background:none}
+.ix-stage:not([data-cards]) canvas {visibility:hidden}
+.ix-hero .ix-title-line svg {overflow:visible;min-height:140px}
+.ix-stage[data-cards] ~ .ix-inner h1:focus-within {opacity:1}

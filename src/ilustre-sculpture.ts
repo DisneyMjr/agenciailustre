@@ -13,6 +13,8 @@ export function mountSculpture(host: HTMLDivElement) {
   } catch { /* Keep the primary scene on devices with a single context. */ }
   host.appendChild(renderer.domElement);
   const camera = new THREE.PerspectiveCamera(32,1,.1,80);
+  renderer.setClearColor(0x000000, 0);
+  shadow?.setClearColor(0x000000, 0);
   const scene = new THREE.Scene();
   const group = new THREE.Group();
   scene.add(group);
@@ -52,6 +54,8 @@ export function mountSculpture(host: HTMLDivElement) {
   observer.observe(host);
   resize();
   let position=0, previous=0;
+  let verified = false;
+  let failed = false;
   return {
     render(time:number,scroll:number,pulse:number,pointer:number) {
       const ring=host.parentElement?.querySelector<HTMLElement>(".ix-ring");
@@ -75,8 +79,8 @@ export function mountSculpture(host: HTMLDivElement) {
       }
       const n=images.length;
       const ready=!!n && cards.size===n;
-      host.toggleAttribute("data-cards",ready);
-      if (!ready) { renderer.clear(); shadow?.clear(); return; }
+      if (!ready || failed) {
+        host.removeAttribute("data-cards"); renderer.clear(); shadow?.clear(); return; }
       const dt=Math.min(.2,Math.max(0,time-previous));
       previous=time;
       const target=Number(ring?.dataset.step || 0);
@@ -116,6 +120,14 @@ export function mountSculpture(host: HTMLDivElement) {
         title.visible=true;
       }
       renderer.render(scene,camera);
+      if (!verified) {
+        // Verify that the canvas composites over the orange CSS background.
+        const gl = renderer.getContext();
+        failed = gl.isContextLost() || (gl.getContextAttributes()?.alpha !== true);
+        if (failed) return;
+        verified = true;
+      }
+      host.setAttribute("data-cards", "");
     },
     dispose(){
       observer.disconnect();

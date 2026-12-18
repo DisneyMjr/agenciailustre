@@ -104,7 +104,6 @@ export function IlustreExperience() {
       if (sculpture) host.setAttribute("data-webgl", "");
       const scene = { scroll: 0 };
       const timeline = gsap.context(() => {
-        gsap.from(".ix-title-line > span", { rotation: -6, skewX: -12, yPercent: 105, duration: 0.95, stagger: 0.115, ease: "power4.out" });
         gsap.from(".ix-intro", { y: 18, opacity: 0, delay: 0.27, duration: 0.65 });
         gsap.to(scene, {
           scroll: 1, ease: "none",
