@@ -55,7 +55,7 @@ export function HomePosts() {
           move(Math.sign(start.current - e.clientX));
         start.current = null;
       }}>
-      <div className="ix-ring" data-step={step} style={{transform: "rotateY(" + (-360 * step / count) + "deg)"}}>
+      <div className="ix-ring" data-step={step} data-paused={paused} style={{transform: "rotateY(" + (-360 * step / count) + "deg)"}}>
         {posts.map((item, i) => <img key={item.id} src={item.image_url!} alt="" draggable={false}
           onError={() => setPosts(list => list.filter(row => row.id !== item.id))}
           style={{transform: "rotateY(" + (360 * i / count) + "deg) translateZ(" +

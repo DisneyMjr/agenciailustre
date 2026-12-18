@@ -124,3 +124,7 @@
   .ix-hero h1 {top:13%}
 }
 .ix-hero:not(:has(.ix-posts)) h1 {top:30%}
+
+.ix-stage[data-cards] ~ .ix-inner h1 {opacity:0;pointer-events:none}
+.ix-hero .ix-stage {inset:4% 0 19%}
+@media(max-width:920px){.ix-hero .ix-stage{inset:6% 0 26%}}
