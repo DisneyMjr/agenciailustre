@@ -235,3 +235,10 @@
 .ix-stage:not([data-cards]) canvas {visibility:hidden}
 .ix-hero .ix-title-line svg {overflow:visible;min-height:140px}
 .ix-stage[data-cards] ~ .ix-inner h1:focus-within {opacity:1}
+
+@media(prefers-reduced-motion:no-preference) {
+  .ix-hero h1 svg {
+    transform:translate(var(--title-x,0px),var(--title-y,0px)) rotate(var(--title-tilt,0deg));
+    transition:transform 180ms ease-out;
+  }
+}

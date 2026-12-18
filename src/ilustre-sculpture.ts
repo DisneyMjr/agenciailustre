@@ -95,7 +95,8 @@ export function mountSculpture(host: HTMLDivElement) {
       const view=2*camera.position.z*Math.tan(camera.fov*Math.PI/360);
       const height=view*(camera.aspect<.85 ? .69 : .81);
       title.scale.set(view*camera.aspect*.972,height,1);
-      title.position.set(0,view*(camera.aspect<.85 ? .08 : .067),0);
+      title.position.set(pointer * view * .095,view*(camera.aspect<.85 ? .08 : .067),0);
+      title.rotation.y = pointer * .18;
       group.position.y=-view*.05;
       group.scale.setScalar(Math.min(1.08,view*.118)+.02*pulse);
       images.forEach((img,i)=>{

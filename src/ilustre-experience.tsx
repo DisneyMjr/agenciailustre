@@ -151,6 +151,34 @@ export function IlustreExperience() {
     };
   }, []);
 
+  useEffect(() => {
+    const root = hero.current;
+    if (!root) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const reset = () => {
+      root.style.removeProperty("--title-x");
+      root.style.removeProperty("--title-y");
+      root.style.removeProperty("--title-tilt");
+    };
+    const move = (event: PointerEvent) => {
+      if (motion.matches || event.pointerType === "touch") return;
+      const box = root.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width - .5;
+      const y = (event.clientY - box.top) / box.height - .5;
+      root.style.setProperty("--title-x", x * 36 + "px");
+      root.style.setProperty("--title-y", y * 18 + "px");
+      root.style.setProperty("--title-tilt", x * 5 + "deg");
+    };
+    root.addEventListener("pointermove", move, { passive: true });
+    root.addEventListener("pointerleave", reset);
+    motion.addEventListener("change", reset);
+    return () => {
+      root.removeEventListener("pointermove", move);
+      root.removeEventListener("pointerleave", reset);
+      motion.removeEventListener("change", reset);
+    };
+  }, []);
+
   function silence() {
     silenced.current = true;
     audio.current?.stop();
