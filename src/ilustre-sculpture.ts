@@ -22,12 +22,12 @@ export function mountSculpture(host: HTMLDivElement) {
   // Draw the wordmark in scene space. Transparent pixels leave the back half of the ring visible.
   const type = document.createElement("canvas");
   type.width=2048;
-  type.height=1116;
+  type.height=1400;
   const ink=type.getContext("2d")!;
-  const outline=host.parentElement!.querySelector(".ix-title-line path")!.getAttribute("d")!;
-  ink.fillStyle="#fff";
-  ink.scale(type.width/798,type.height/435);
-  ink.fill(new Path2D(outline),"evenodd");
+  const letters=Array.from(host.parentElement!.querySelectorAll<SVGPathElement>(".ix-title-line path")).map(element => ({
+    element, outline:new Path2D(element.getAttribute("d")!), scale:1,
+  }));
+  let dirty=true;
   const glyphs=new THREE.CanvasTexture(type);
   glyphs.colorSpace=THREE.SRGBColorSpace;
   const face = new THREE.MeshBasicMaterial({map:glyphs,alphaTest:.36});
@@ -94,9 +94,28 @@ export function mountSculpture(host: HTMLDivElement) {
       group.rotation.set(.32+scroll*.12,-.04+pointer*.14,.43-scroll*.16);
       const view=2*camera.position.z*Math.tan(camera.fov*Math.PI/360);
       const height=view*(camera.aspect<.85 ? .69 : .81);
-      title.scale.set(view*camera.aspect*.972,height,1);
-      title.position.set(pointer * view * .095,view*(camera.aspect<.85 ? .08 : .067),0);
-      title.rotation.y = pointer * .18;
+      title.scale.set(view*camera.aspect*.972,height*1.25,1);
+      title.position.set(0,view*(camera.aspect<.85 ? .08 : .067),0);
+      for(const letter of letters) {
+        const target=Number(letter.element.dataset.scale || 1);
+        if(Math.abs(target-letter.scale)<.001) continue;
+        letter.scale+=(target-letter.scale)*(1-Math.exp(-dt*14));
+        dirty=true;
+      }
+      if(dirty) {
+        ink.clearRect(0,0,type.width,type.height);
+        ink.fillStyle="#fff";
+        for(const letter of letters) {
+          ink.save();
+          ink.translate(0,type.height/2);
+          ink.scale(type.width/798,(type.height/1.25/435)*letter.scale);
+          ink.translate(0,-217.5);
+          ink.fill(letter.outline,"evenodd");
+          ink.restore();
+        }
+        glyphs.needsUpdate=true;
+        dirty=false;
+      }
       group.position.y=-view*.05;
       group.scale.setScalar(Math.min(1.08,view*.118)+.02*pulse);
       images.forEach((img,i)=>{
