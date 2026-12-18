@@ -12,9 +12,13 @@ export function HomePosts() {
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/portfolio?home=1", {signal: controller.signal})
-      .then(r => r.ok ? r.json() : null)
-      .then(data => setPosts(data.portfolio.filter((p: PortfolioEntry) =>
-        p.published && p.featured && p.image_url).slice(0, 9)))
+      .then(async response => {
+        if (!response.ok) return;
+        const data = await response.json() as { portfolio?: PortfolioEntry[] } | null;
+        if (!controller.signal.aborted && Array.isArray(data?.portfolio)) {
+          setPosts(data.portfolio.filter(post => post.published && post.featured && post.image_url).slice(0, 9));
+        }
+      })
       .catch(() => {});
     return () => controller.abort();
   }, []);
