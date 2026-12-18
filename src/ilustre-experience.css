@@ -118,7 +118,7 @@
 }
 .ix-hero:not(:has(.ix-posts)) h1 {top:30%}
 
-.ix-stage[data-cards] ~ .ix-inner h1 {opacity:0;pointer-events:none}
+
 .ix-hero .ix-stage {inset:4% 0 19%}
 @media(max-width:920px){.ix-hero .ix-stage{inset:6% 0 26%}}
 
@@ -165,8 +165,8 @@
 }
 
 .agency-site #conteudo>section.ix-hero :is(.ix-stage,.ix-posts){inset:88px 0 1%}
-.ix-stage canvas.ix-shadow{filter:blur(14px);opacity:.13;transform:translate(1.3%,2.7%)}
-.ix-stage:not([data-cards]) canvas.ix-shadow{visibility:hidden}
+
+
 @media(max-width:920px){.agency-site #conteudo>section.ix-hero :is(.ix-stage,.ix-posts){inset:74px 0 12%}}
 @media(prefers-reduced-motion:no-preference) and (min-height:380px) {
   .agency-site #conteudo>section[data-covered]:not(.ix-hero),
@@ -234,8 +234,16 @@
 .ix-hero::after {background:none}
 .ix-stage:not([data-cards]) canvas {visibility:hidden}
 .ix-hero .ix-title-line svg {overflow:visible;min-height:140px}
-.ix-stage[data-cards] ~ .ix-inner h1:focus-within {opacity:1}
+
 
 @media(prefers-reduced-motion:no-preference) {
-  .ix-title-line path {transform-box:view-box;transform-origin:center;transition:transform 180ms ease-out}
+  .ix-title-line path {transition:transform 160ms ease-out}
+}
+
+.ix-hero .ix-stage.ix-rear {z-index:0}
+.ix-hero #ix-title {z-index:1;pointer-events:none;margin:0}
+.ix-hero .ix-title-line path {transform-box:view-box;transform-origin:50% 0}
+.ix-hero .ix-title-line > span svg {height:clamp(260px,calc(86svh - 92px),42vw)}
+@media(max-width:920px){
+  .ix-hero .ix-title-line > span svg {height:min(58svh,105vw)}
 }

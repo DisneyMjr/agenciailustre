@@ -9,6 +9,7 @@ type Sound = Awaited<ReturnType<typeof startIlustreSound>>;
 
 export function IlustreExperience() {
   const hero = useRef<HTMLElement>(null);
+  const rear = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const audio = useRef<Sound | null>(null);
   const silenced = useRef(false);
@@ -94,7 +95,7 @@ export function IlustreExperience() {
       const lenis = new Lenis({ autoRaf: false, smoothWheel: true });
       lenis.on("scroll", ScrollTrigger.update);
       let sculpture: ReturnType<typeof mountSculpture> | undefined;
-      try { sculpture = mountSculpture(host); } catch { /* The static brand artwork stays visible. */ }
+      try { sculpture = mountSculpture(host, rear.current!); } catch { /* The static brand artwork stays visible. */ }
       const loseContext = () => {
         sculpture?.dispose();
         sculpture = undefined;
@@ -122,7 +123,8 @@ export function IlustreExperience() {
         if (!visible || document.hidden) return;
         const pulse = audio.current?.pulse() ?? 0;
         root.style.setProperty("--ix-pulse", pulse.toFixed(3));
-        sculpture?.render(time, scene.scroll, pulse, pointer);
+        try { sculpture?.render(time, scene.scroll, pulse, pointer); }
+        catch { loseContext(); }
         root.style.setProperty("--travel", String(scene.scroll));
       };
       gsap.ticker.add(tick);
@@ -156,27 +158,35 @@ export function IlustreExperience() {
     if (!root) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const letters = Array.from(root.querySelectorAll<SVGPathElement>(".ix-title-line path"));
-    const reset = () => letters.forEach(letter => {
-      letter.removeAttribute("data-scale");
-      letter.style.removeProperty("transform");
-    });
-    const move = (event: PointerEvent) => {
-      if (motion.matches || event.pointerType === "touch") return;
-      const box = root.getBoundingClientRect();
-      const cursor = (event.clientX - box.left) / box.width * 798;
-      for (const letter of letters) {
-        const influence = Math.max(0, 1 - Math.abs(cursor - Number(letter.dataset.center)) / 135);
-        const scale = 1 + .20 * influence * influence;
-        letter.dataset.scale = scale.toFixed(3);
-        letter.style.transform = "scaleY(" + scale.toFixed(3) + ")";
-      }
+    const update = (x: number) => {
+      letters.forEach((letter, i) => {
+        // The tops stay aligned. The two ends stretch in opposite directions.
+        const axis = 2 * i / (letters.length - 1) - 1;
+        const base = Number(letter.dataset.height);
+        const scale = Math.min(1, base + .20 * axis * x) * 435 / Number(letter.dataset.bottom);
+        letter.style.transform = "scaleY(" + scale.toFixed(4) + ")";
+      });
     };
+    const reset = () => update(0);
+    const move = (event: PointerEvent) => {
+      if (motion.matches) return;
+      const box = root.getBoundingClientRect();
+      update(Math.max(-1, Math.min(1, 2 * (event.clientX - box.left) / box.width - 1)));
+    };
+    const end = (event: PointerEvent) => { if (event.pointerType !== "mouse") reset(); };
+    reset();
     root.addEventListener("pointermove", move, { passive: true });
+    root.addEventListener("pointerdown", move, { passive: true });
+    root.addEventListener("pointerup", end);
+    root.addEventListener("pointercancel", reset);
     root.addEventListener("pointerleave", reset);
     motion.addEventListener("change", reset);
     return () => {
       root.removeEventListener("pointermove", move);
       root.removeEventListener("pointerleave", reset);
+      root.removeEventListener("pointerdown", move);
+      root.removeEventListener("pointerup", end);
+      root.removeEventListener("pointercancel", reset);
       motion.removeEventListener("change", reset);
     };
   }, []);
@@ -190,6 +200,7 @@ export function IlustreExperience() {
 
   return (
     <section ref={hero} className="ix-hero" aria-labelledby="ix-title">
+      <div className="ix-stage ix-rear" ref={rear} aria-hidden="true" />
       <div className="ix-stage" ref={stage} aria-hidden="true">
         <img src="/brand/ilustre-symbol.svg" alt="" className="ix-fallback" />
       </div>
@@ -199,13 +210,13 @@ export function IlustreExperience() {
         <h1 id="ix-title" aria-label="Agência Ilustre. Marketing que ganha forma.">
           <span className="ix-title-line"><span>
             <svg viewBox="0 0 798 435" preserveAspectRatio="none" aria-hidden="true">
-              <path data-center="24.5" fill="white" fillRule="evenodd" d="M0 5H49V403H0Z" />
-              <path data-center="109.5" fill="white" fillRule="evenodd" d="M63 5H112V371H156V419H63Z" />
-              <path data-center="228" fill="white" fillRule="evenodd" d="M167 5H216V373Q216 387 228 387Q240 387 240 373V5H289V372Q289 435 228 435Q167 435 167 372Z" />
-              <path data-center="361" fill="white" fillRule="evenodd" d="M301 58Q301 0 361 0Q421 0 421 58V155H372V58Q372 46 361 46Q350 46 350 58V135C350 171 421 208 421 255V348Q421 411 361 411Q301 411 301 348V249H350V350Q350 363 361 363Q372 363 372 350V269C372 232 301 198 301 146Z" />
-              <path data-center="489.5" fill="white" fillRule="evenodd" d="M432 5H547V53H514V373H465V53H432Z" />
-              <path data-center="622.5" fill="white" fillRule="evenodd" d="M558 5H620Q679 5 679 63V147Q679 185 643 190Q675 193 676 222L687 348H637L628 225Q627 214 617 214H607V348H558Z M607 51V169H617Q630 169 630 153V66Q630 51 617 51Z" />
-              <path data-center="747.5" fill="white" fillRule="evenodd" d="M697 5H798V52H746V144H790V191H746V268H798V316H697Z" />
+              <path data-height="0.81" data-bottom="403" fill="white" fillRule="evenodd" d="M0 5H49V403H0Z" />
+              <path data-height="0.91" data-bottom="419" fill="white" fillRule="evenodd" d="M63 5H112V371H156V419H63Z" />
+              <path data-height="0.99" data-bottom="435" fill="white" fillRule="evenodd" d="M167 5H216V373Q216 387 228 387Q240 387 240 373V5H289V372Q289 435 228 435Q167 435 167 372Z" />
+              <path data-height="0.88" data-bottom="411" fill="white" fillRule="evenodd" d="M301 58Q301 0 361 0Q421 0 421 58V155H372V58Q372 46 361 46Q350 46 350 58V135C350 171 421 208 421 255V348Q421 411 361 411Q301 411 301 348V249H350V350Q350 363 361 363Q372 363 372 350V269C372 232 301 198 301 146Z" />
+              <path data-height="0.8" data-bottom="373" fill="white" fillRule="evenodd" d="M432 5H547V53H514V373H465V53H432Z" />
+              <path data-height="0.87" data-bottom="348" fill="white" fillRule="evenodd" d="M558 5H620Q679 5 679 63V147Q679 185 643 190Q675 193 676 222L687 348H637L628 225Q627 214 617 214H607V348H558Z M607 51V169H617Q630 169 630 153V66Q630 51 617 51Z" />
+              <path data-height="0.72" data-bottom="316" fill="white" fillRule="evenodd" d="M697 5H798V52H746V144H790V191H746V268H798V316H697Z" />
             </svg>
           </span></span>
         </h1>
