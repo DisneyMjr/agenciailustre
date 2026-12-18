@@ -2163,3 +2163,60 @@
 .agency-site .il-floating-contact {color:#0b0b0b;background:#ff8737}
 .agency-site .il-kicker,.agency-site .eyebrow {color:#ff9955}
 .agency-site .il-services .il-kicker,.agency-site .portal-promo .eyebrow {color:#9a3a00}
+
+/* Each section occupies its natural space. Once its last screen is visible
+   it stays in place underneath the following sheet. */
+@media (prefers-reduced-motion:no-preference) and (min-height:380px) {
+  .agency-site #conteudo {
+    isolation:isolate;
+    position:relative;
+    overflow:clip;
+  }
+  .agency-site #conteudo > section {
+    position:sticky;
+    top:var(--sheet-stop,0px);
+    min-height:100svh;
+    margin-block:0;
+    isolation:isolate;
+    transform-origin:50% 0;
+    clip-path:none;
+    scroll-margin-block-start:0;
+  }
+  .agency-site #conteudo > section:not(.ix-hero) {
+    --sheet-color:#0b0b0b;
+    transform:rotate(var(--sheet-angle,0deg));
+    background:var(--sheet-color);
+    box-shadow:0 -18px 40px #0003;
+  }
+  .agency-site #conteudo > section:not(.ix-hero)::before {
+    content:"";
+    position:absolute;
+    inset:0 -65vw;
+    z-index:-1;
+    background:var(--sheet-color);
+    box-shadow:0 -16px 60px #0003;
+    pointer-events:none;
+  }
+  .agency-site #conteudo > section:is(.il-services,.portal-promo) {--sheet-color:#f6f4ef}
+  .agency-site #conteudo > section.il-cta-strip {--sheet-color:#ff6a00}
+  .agency-site #conteudo > section.il-booking {--sheet-color:#25211e}
+  .agency-site #conteudo > section.il-film[data-scroll-film] {min-height:240svh}
+  .agency-site #conteudo > .il-film .if-stage {height:100svh}
+  .agency-site #conteudo > section:is(.il-about,.contact,.il-booking) {align-content:center}
+  .agency-site #conteudo > section:is(.il-cta-strip,.il-process,.portal-promo,.il-services,.ix-clients) {display:grid;align-content:center;grid-template-columns:minmax(0,1fr)}
+  .agency-site #conteudo > .il-cta-strip .il-container {transform:none}
+  .agency-site #conteudo > .il-cta-strip h2 {font-size:clamp(48px,6.6vw,112px);line-height:.98}
+  .agency-site #conteudo > .il-cta-strip .il-container {flex-wrap:wrap}
+  .agency-site #conteudo > .il-about h2 {font-size:clamp(44px,6.6vw,112px);line-height:.99}
+  .agency-site #conteudo > .ix-hero {padding:0}
+  .agency-site #conteudo > .ix-hero .ix-inner {min-height:max(620px,100svh)}
+  .agency-site #conteudo > .il-about {align-content:start;padding-top:clamp(100px,24svh,260px)}
+  .agency-site #conteudo > .ix-hero .ix-intro, .agency-site #conteudo > .ix-hero .ix-bottom {bottom:16%}
+  @media(min-width:921px) {
+    .agency-site #conteudo > .ix-hero :is(.ix-posts,.ix-stage) {inset:3% 0 27%}
+  }
+  .agency-site #conteudo > section:not(.ix-hero) {overflow:visible}
+  .agency-site #conteudo > section[data-covered] {pointer-events:none;opacity:0}
+  .agency-site #conteudo > section[data-covered]:focus-within {opacity:1}
+  .agency-site #conteudo > .il-film .if-shell {overflow:clip}
+}

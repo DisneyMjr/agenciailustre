@@ -2591,3 +2591,37 @@ test("home: navigate campaign on touch and desktop", async () => {
     }
   } finally { await browser.close(); }
 });
+
+test("home: incoming section overlaps a pinned page and settles upright", async () => {
+  const { chromium } = await import("@playwright/test");
+  const browser = await chromium.launch({ headless:true });
+  try {
+    for (const width of [1280,390]) {
+      const page = await browser.newPage({ viewport:{width,height:800}, reducedMotion:"no-preference" });
+      await page.goto(base);
+      await page.waitForSelector("#sobre[style*='--sheet-stop']");
+      const metrics = await page.evaluate(async () => {
+        const hero = document.querySelector(".ix-hero");
+        const incoming = document.querySelector("#sobre");
+        const edge = document.querySelector("main").getBoundingClientRect().top + scrollY + hero.offsetHeight;
+        const sample = async (offset) => {
+          window.scrollTo({ top:edge-offset, behavior:"instant" });
+          await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+          return [
+            hero.getBoundingClientRect().bottom,
+            new DOMMatrix(getComputedStyle(incoming).transform).b,
+            document.elementFromPoint(innerWidth/2,innerHeight*.75)?.closest("section")?.id,
+          ];
+        };
+        return [await sample(400), await sample(0), await sample(400)];
+      });
+      for (const [bottom, rotation, visible] of [metrics[0],metrics[2]]) {
+        assert.ok(Math.abs(bottom-800)<2);
+        assert.ok(Math.abs(rotation)>.08);
+        assert.equal(visible,"sobre");
+      }
+      assert.ok(Math.abs(metrics[1][1])<.002);
+      await page.close();
+    }
+  } finally { await browser.close(); }
+});

@@ -3,7 +3,7 @@ import { useEffect } from "react";
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const curve = (value: number) => value * value * (3 - 2 * value);
 
-/** Connect the chapters to native scrolling without pinning or hiding content. */
+
 export function useAgencyMotion() {
   useEffect(() => {
     const site = document.querySelector<HTMLElement>(".agency-site");
@@ -14,6 +14,36 @@ export function useAgencyMotion() {
     const chapters = Array.from(site.querySelectorAll<HTMLElement>(
       ".il-services .il-section-title,.il-portfolio .il-section-title,.il-process .il-section-title",
     ));
+    const main = site.querySelector<HTMLElement>("#conteudo")!;
+    const enabled = matchMedia("(prefers-reduced-motion:no-preference) and (min-height:380px)");
+    const sheets = Array.from(main.querySelectorAll<HTMLElement>(":scope > section"));
+    const reset = (sheet: HTMLElement) => {
+      sheet.style.removeProperty("--sheet-angle");
+      sheet.style.removeProperty("--sheet-stop");
+      sheet.removeAttribute("data-covered");
+    };
+    function positionSheets(height: number) {
+      if (!enabled.matches) {
+        sheets.forEach(reset);
+        return;
+      }
+      // Read layout sizes before writing transforms. Sticky bounding boxes no
+      // longer tell us where the section started in the document.
+      const sizes = sheets.map(sheet => sheet.offsetHeight);
+      let y = main.getBoundingClientRect().top;
+      const angle = innerWidth < 700 ? 15 : 10;
+      sheets.forEach((sheet, i) => {
+        const distance = clamp(y / height);
+        // Keep the edge level until it enters. Peak tilt occurs mid-crossing.
+        const tilt = curve(Math.min(1,distance/.62)) * curve(Math.min(1,(1-distance)/.38));
+        const rotation = angle * (i % 2 ? -1 : 1) * tilt;
+        sheet.style.setProperty("--sheet-stop", Math.min(0,height-sizes[i])+"px");
+        sheet.style.setProperty("--sheet-angle", rotation.toFixed(3)+"deg");
+        y += sizes[i];
+        sheet.toggleAttribute("data-covered", i < sheets.length-1 && y <= -1);
+      });
+    }
+
     const targets = [0, ...chapters.map(() => 0)];
     const progress = [...targets];
     let frame = 0;
@@ -25,6 +55,7 @@ export function useAgencyMotion() {
       const paused = preference.matches;
       if (dirty) {
         const height = window.innerHeight;
+        positionSheets(height);
         targets[0] = curve(clamp((height * 0.94 - about.getBoundingClientRect().top) / (height * 0.67)));
         for (const [index, chapter] of chapters.entries()) {
           const y = chapter.parentElement!.getBoundingClientRect().top;
@@ -60,6 +91,15 @@ export function useAgencyMotion() {
     };
     const sizes = new ResizeObserver(queue);
     sizes.observe(site);
+    sheets.forEach(sheet => sizes.observe(sheet));
+    const additions = new MutationObserver(() => {
+      sizes.disconnect();
+      sizes.observe(site);
+      sheets.splice(0, sheets.length, ...Array.from(main.querySelectorAll<HTMLElement>(":scope > section")));
+      sheets.forEach(sheet => sizes.observe(sheet));
+      queue();
+    });
+    additions.observe(main, { childList:true });
     window.addEventListener("scroll", queue, { passive: true });
     window.addEventListener("resize", queue, { passive: true });
     preference.addEventListener("change", queue);
@@ -67,6 +107,8 @@ export function useAgencyMotion() {
     return () => {
       cancelAnimationFrame(frame);
       sizes.disconnect();
+      additions.disconnect();
+      sheets.forEach(reset);
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
       preference.removeEventListener("change", queue);
