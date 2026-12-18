@@ -212,3 +212,19 @@
 .agency-site .promo-header nav a:is(:hover,:focus-visible){color:#fff}
 .agency-site .site-header.promo-header nav a[aria-current]{text-decoration:underline}
 @media(max-width:920px){.agency-site #conteudo>.ix-hero .ix-intro{left:4%}}
+
+.il-cookie-notice{position:fixed;z-index:96;bottom:max(16px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;width:max-content;max-width:calc(100% - 24px);background:#f6f4ef;color:#111;padding:10px 12px;display:flex;align-items:center;gap:12px;font-size:13px;border:1px solid #222}
+.il-cookie-notice a{text-decoration:underline;color:inherit}
+.il-cookie-notice button{min-height:44px;padding:0 13px;border:1px solid #111;background:#fff;color:#111}
+@media(min-width:768px){.il-cookie-notice{box-shadow:0 20px 80px #0003}}
+.il-curved-display{width:min(90%,1050px);margin:0 auto clamp(20px,4vw,60px);min-height:clamp(240px,36vw,430px);position:relative;display:flex;align-items:center;justify-content:center;gap:5%;perspective:900px}
+.il-curved-display>strong{position:absolute;inset:8% 0 auto;text-align:center;font:900 clamp(75px,16vw,235px)/1 Impact,sans-serif;color:#dcd5cb}
+.il-curved-card{position:relative;width:clamp(110px,22vw,235px);aspect-ratio:4/5;padding:clamp(12px,2vw,28px);display:grid;align-content:center;gap:8px;color:#fff;background:linear-gradient(110deg,#383431,#141414 38%,#181818 75%,#322720);border-radius:10% 2% 12% 4% / 4% 2% 12% 8%;transform:rotateY(24deg) rotateZ(-12deg);box-shadow:12px 25px 34px #1115;font-size:clamp(10px,1.8vw,25px)}
+.il-curved-card:last-child{transform:translateY(12%) rotateY(-25deg) rotateZ(10deg)}
+.il-curved-card small,.il-curved-card span{font-size:.58em;color:#ff9955}
+.il-curved-card i{height:6px;border-radius:3px;background:#ffffff30}
+.il-curved-card i:last-child{width:58%}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .agency-site :is(h2,h3):hover{animation:il-title-sway .52s ease-in-out}
+ @keyframes il-title-sway{0%,100%{rotate:0deg}30%{rotate:-1.7deg}65%{rotate:1deg}}
+}

@@ -263,6 +263,21 @@ function PrivacyPolicy() {
     </div>
   );
 }
+function CookieNotice() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    try { setOpen(!localStorage.getItem("ilustre-cookie-notice")); }
+    catch { setOpen(true); }
+  }, []);
+  if (!open) return null;
+  return <aside className="il-cookie-notice" aria-label="Aviso de cookies">
+    <span>O portal usa um cookie de sessão para manter seu acesso. <a href="/privacidade">Privacidade</a></span>
+    <button type="button" onClick={() => {
+      try { localStorage.setItem("ilustre-cookie-notice", "seen"); } catch {}
+      setOpen(false);
+    }}>Entendi</button>
+  </aside>;
+}
 function Website() {
   useAgencyMotion();
   const [menu, setMenu] = useState(false);
@@ -347,6 +362,11 @@ function Website() {
         <AgencyProcess />
         <PublicBooking />
         <section className="portal-promo">
+          <div className="il-curved-display" aria-hidden="true">
+            <strong>PORTAL</strong>
+            <div className="il-curved-card"><small>ILUSTRE</small><b>Projetos</b><span>Em andamento</span><i /><i /><i /></div>
+            <div className="il-curved-card"><small>ILUSTRE</small><b>Aprovações</b><span>Últimas versões</span><i /><i /><i /></div>
+          </div>
           <div className="wrap portal-promo-inner">
             <div>
               <p className="eyebrow">CRIAR JUNTOS. ACOMPANHAR DE PERTO.</p>
@@ -494,6 +514,7 @@ function Website() {
         <Send size={20} />
         <span>Vamos conversar</span>
       </a>
+      <CookieNotice />
       {privacy && (
         <div className="modal-backdrop">
           <section
