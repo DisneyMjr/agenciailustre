@@ -1439,3 +1439,98 @@ em,
     background: #6c3cba;
   }
 }
+
+/* The custom management layout has light surfaces even on dark desktops. */
+.dashboard[data-role="admin"] {
+  color-scheme: light;
+  color: #201b29;
+  background: #f4f3f7;
+  --muted: #514a60;
+  --line: #d3cedb;
+  --glass-light-shine: none;
+  --glass-depth: 0 3px 14px #251b370b;
+}
+.dashboard[data-role="admin"] :is(.sidebar,.dashboard-header,.panel,.modal,.metric,.finance-stat,.portfolio-admin-grid > article) {
+  background: #fff;
+  color: #201b29;
+  border-color: var(--line);
+}
+.dashboard[data-role="admin"] :is(.page-heading h1,.panel h2,.panel h3,.modal h2,.user-chip,.metric strong) {
+  color: #191421;
+}
+.dashboard[data-role="admin"] :is(.sidebar-caption,.dashboard-header > span,.user-chip small,.eyebrow,.metric small,.metric > span,.dashboard-footer,.page-heading p,.portfolio-admin p,.portfolio-admin-grid p) {
+  color: var(--muted);
+}
+.dashboard[data-role="admin"] :is(.sidebar-caption,.dashboard-header > span,.user-chip small,.eyebrow) {
+  font-size: 12px;
+  font-weight: 600;
+}
+.dashboard[data-role="admin"] .user-chip > span {
+  background: #ede6fa;
+  color: #462181;
+}
+.dashboard[data-role="admin"] .sidebar nav button {
+  background: transparent;
+  color: #342c41;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: none;
+}
+.dashboard[data-role="admin"] .sidebar nav button:hover { background: #f2edf9; }
+.dashboard[data-role="admin"] .sidebar nav button.active {
+  background: #512496;
+  color: #fff;
+  font-weight: 650;
+}
+.dashboard[data-role="admin"] label:not(.MuiFormLabel-root) {
+  color: #2a2236;
+  font-weight: 600;
+  font-size: 14px;
+}
+.dashboard[data-role="admin"] :is(input:not([type="checkbox"],[type="radio"],[type="range"]),textarea,select):not(.MuiInputBase-input) {
+  background: #fff;
+  border-color: #827a90;
+  color: #201b29;
+  font-weight: 450;
+  font-size: 16px;
+}
+.dashboard[data-role="admin"] :is(input,textarea)::placeholder { color: #635c70; opacity: 1; }
+.dashboard[data-role="admin"] input::file-selector-button {
+  background: #ede6fa;
+  color: #3f1a78;
+  border: 1px solid #967cb9;
+  padding: 7px 12px;
+  margin-right: 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.dashboard[data-role="admin"] .button.outline {
+  color: #412073;
+  border: 1px solid #82669f;
+  background: #fff;
+}
+.dashboard[data-role="admin"] .button.outline:hover { background: #f0e9fa; }
+.dashboard[data-role="admin"] .button.dark { background: #54249c; color: #fff; }
+.dashboard[data-role="admin"] .button.dark:hover { background: #40177b; }
+.dashboard[data-role="admin"] :is(button,a,input,textarea,select):focus-visible {
+  outline: 3px solid #5b2da8;
+  outline-offset: 3px;
+}
+.dashboard[data-role="admin"] .portfolio-admin form label { display: grid; gap: 7px; min-width: 0; }
+.dashboard[data-role="admin"] .portfolio-admin form { grid-template-columns: minmax(0,1fr); }
+.dashboard[data-role="admin"] .portfolio-admin input { width: 100%; min-width: 0; }
+.dashboard[data-role="admin"] .portfolio-admin p { line-height: 1.55; font-size: 15px; }
+@media (max-width: 480px) {
+  .dashboard[data-role="admin"] .portfolio-admin input[type="file"] {
+    font-size: 13px;
+    padding: 8px 5px;
+    text-overflow: ellipsis;
+  }
+  .dashboard[data-role="admin"] .portfolio-admin input::file-selector-button {
+    padding: 9px 5px;
+    font-size: 12px;
+    margin-right: 5px;
+  }
+  .dashboard[data-role="admin"] .portfolio-admin .button { font-size: 14px; }
+}

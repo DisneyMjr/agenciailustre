@@ -789,7 +789,7 @@ function Dashboard({ user, onLogout, routing }: {
     }
   }
   return (
-    <div className="dashboard">
+    <div className="dashboard" data-role={user.role}>
       {mobile && (
         <button
           className="sidebar-backdrop"

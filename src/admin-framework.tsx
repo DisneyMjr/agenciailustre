@@ -169,7 +169,7 @@ export default function AdminFramework({
   }, [Layout, user, onLogout, routes]);
 
   return (
-    <Admin title="Painel Ilustre" disableTelemetry authProvider={auth} dataProvider={logoProvider} loginPage={false} requireAuth dashboard={Blank} layout={AdminLayout}>
+    <Admin darkTheme={user.role === "admin" ? false : undefined} title="Painel Ilustre" disableTelemetry authProvider={auth} dataProvider={logoProvider} loginPage={false} requireAuth dashboard={Blank} layout={AdminLayout}>
       <CustomRoutes>
         {routes.filter(route => route.key !== "overview" && route.key !== "client-logos").map(route =>
           <Route key={route.key} path={"/" + route.key} element={route.key === "home-soundtrack" ? <HomeSoundtrack /> : <Blank />} />,
