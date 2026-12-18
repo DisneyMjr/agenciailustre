@@ -93,3 +93,34 @@
   .ix-controls a {max-width:49vw}
 }
 @media(prefers-reduced-motion:reduce){.ix-ring{transition:none}}
+
+/* Opening composition */
+.ix-hero {display:block;min-height:0;padding:0}
+.ix-hero .ix-inner {width:100%;min-height:max(660px,90svh);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4vh 4vw 9vh}
+.ix-hero .ix-kicker {margin:0;text-align:center;font:700 12px/1.4 Arial,sans-serif;letter-spacing:.16em}
+.ix-hero h1 {position:absolute;top:9%;left:0;text-align:center;width:100%;max-width:none;color:#f6f4ef;font:700 min(20vw,32vh)/1 Impact,'Arial Narrow',Arial,sans-serif;letter-spacing:.005em;pointer-events:auto}
+.ix-hero .ix-title-line {padding:0 .07em .16em 0;transform:scale(1.04,1.18);transform-origin:top}
+.ix-hero .ix-stage,.ix-hero .ix-posts {position:absolute;inset:4% 0 19%;width:100%;height:auto;opacity:1;z-index:2;pointer-events:none}
+.ix-hero .ix-stage {filter:drop-shadow(0 13px 9px #52240038)}
+.ix-hero .ix-fallback {display:none}
+.ix-hero .ix-posts {z-index:3;padding:0;display:grid;grid-template-rows:100%;--card:min(19vw,24vh)}
+.ix-hero .ix-orbit {height:100%;width:100%;pointer-events:auto;clip-path:inset(20% 0 5%)}
+.ix-stage[data-cards] + .ix-posts .ix-ring {opacity:0}
+.ix-hero .ix-controls {position:absolute;top:100%;pointer-events:auto}
+.ix-hero .ix-intro,.ix-hero .ix-bottom {position:absolute;bottom:10%;margin:0;width:auto;max-width:none;z-index:4}
+.ix-hero .ix-intro {left:4%;font:700 15px Arial,sans-serif}
+.ix-hero .ix-intro p {font:inherit;margin-bottom:2px}
+.ix-hero .ix-bottom {right:4%}
+.ix-hero:has(.ix-posts)::before {content:"";position:absolute;bottom:21%;left:25%;width:50%;height:5%;border-radius:50%;background:radial-gradient(ellipse,#642c0045,transparent 68%);filter:blur(9px)}
+@media(max-width:920px){
+  .ix-hero .ix-inner {min-height:max(620px,87svh)}
+  .ix-hero .ix-stage,.ix-hero .ix-posts {inset:5% 0 31%;--card:min(24vw,20vh)}
+  .ix-hero .ix-intro,.ix-hero .ix-bottom {bottom:9%;max-width:46%}
+  .ix-hero .ix-intro {font-size:13px}
+  .ix-hero .ix-bottom {gap:0}
+  .ix-hero .ix-bottom button {font-size:12px}
+  .ix-hero .ix-controls a {max-width:46vw}
+  .ix-hero:has(.ix-posts)::before {bottom:33%}
+  .ix-hero h1 {top:13%}
+}
+.ix-hero:not(:has(.ix-posts)) h1 {top:30%}

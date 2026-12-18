@@ -172,7 +172,7 @@ export function PortfolioManager({ request }: { request: Request }) {
   async function load() {
     setLoading(true);
     try {
-      const r = await request("/admin/portfolio?campaign=1&page=" + page);
+      const r = await request("/admin/portfolio?page=" + page);
       setRows(r.portfolio);
       setMore(r.more);
     } catch (e) {
@@ -270,6 +270,7 @@ export function PortfolioManager({ request }: { request: Request }) {
           {error}
         </p>
       )}
+      <HomeCards request={request} />
       <section className="panel portfolio-admin">
         <div className="panel-heading">
           <h2>Trabalhos da Ilustre</h2>
@@ -452,10 +453,10 @@ export function PortfolioManager({ request }: { request: Request }) {
                   type="checkbox"
                   defaultChecked={initial?.featured ?? false}
                 />
-                Mostrar como destaque no carrossel da home
+                Mostrar como destaque no portfólio
               </label>
               <p className="subtle-note">
-                A abertura exibe até seis destaques publicados com imagem, priorizando os mais recentes. Publique somente imagens e trabalhos que você tem autorização
+                Publique somente imagens e trabalhos que você tem autorização
                 para divulgar. As imagens não são usadas para reconhecimento de
                 pessoas.
               </p>
@@ -525,4 +526,76 @@ export function PortfolioManager({ request }: { request: Request }) {
       )}
     </>
   );
+}
+
+function HomeCards({ request }: { request: Request }) {
+  const [cards, setCards] = useState<PortfolioEntry[]>([]);
+  const [slot, select] = useState(1);
+  const [busy, lock] = useState(true);
+  const [message, report] = useState("");
+  const card = cards.find(item => Number(item.id.slice(-1)) === slot);
+  async function reload() {
+    const result = await request("/admin/portfolio?home=1");
+    setCards(result.portfolio);
+  }
+  useEffect(() => {
+    reload().catch(() => report("Falha ao consultar os cards.")).finally(() => lock(false));
+  }, [request]);
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const file = data.get("art");
+    if (!(file instanceof File) || !file.size) return;
+    lock(true);
+    report("");
+    try {
+      const image = await prepareImage(file);
+      await request("/admin/portfolio?slot=" + slot, "POST", {
+        ...image, title: data.get("title"), project_url: data.get("link")
+      });
+      form.reset();
+      await reload();
+      report("Arte publicada na posição " + slot + ".");
+    } catch (e) { report((e as Error).message); }
+    finally { lock(false); }
+  }
+  async function remove() {
+    if (!card || !window.confirm("Retirar esta arte da home?")) return;
+    lock(true);
+    try {
+      await request("/admin/portfolio/" + card.id, "DELETE", {});
+      await reload();
+      report("Arte retirada.");
+    } catch (e) { report((e as Error).message); }
+    finally { lock(false); }
+  }
+  return <section className="panel portfolio-admin" style={{padding:20,marginBottom:24}}>
+    <h2>Cards da home</h2>
+    <p>Escolha uma posição. O carrossel segue a ordem de 1 a 9 e pula os espaços vazios.</p>
+    <div style={{display:"grid",gap:8,gridTemplateColumns:"repeat(auto-fit,minmax(76px,1fr))"}}>
+      {Array.from({length:9}, (_, i) => {
+        const entry = cards.find(row => Number(row.id.slice(-1)) === i+1);
+        return <button key={i} type="button" disabled={busy} aria-pressed={slot===i+1}
+          onClick={() => {select(i+1);report("");}}
+          style={{cursor:"pointer",padding:5,borderRadius:10,background:"#171717",color:"white",border:slot===i+1?"2px solid #ff6a00":"2px solid transparent"}}>
+          {entry ? <img src={entry.image_url!} alt={entry.title} style={{width:"100%",height:90,objectFit:"contain"}}/> :
+            <span style={{display:"grid",placeItems:"center",height:90,fontSize:24}}>+</span>}
+          {i+1}
+        </button>;
+      })}
+    </div>
+    <form key={slot + (card?.image_version || "")} onSubmit={save} style={{display:"grid",gap:12,marginTop:20}}>
+      <label>Arte {slot} · JPG, PNG ou WebP, até 8 MB
+        <input required type="file" name="art" accept="image/png,image/jpeg,image/webp" style={{display:"block",maxWidth:"100%"}}/>
+      </label>
+      <label>Título da arte <input name="title" required maxLength={160} defaultValue={card?.title} /></label>
+      <label>Link opcional <input name="link" type="url" placeholder="https://" maxLength={1000} defaultValue={card?.project_url} /></label>
+      <div style={{display:"flex",flexWrap:"wrap",gap:10}}>
+        <button disabled={busy} className="button dark">{card ? "Substituir arte" : "Publicar arte"}</button>
+        {card && <button disabled={busy} type="button" className="button outline" onClick={remove}>Retirar da home</button>}
+      </div>
+    </form>
+    <p role="status">{message}</p>
+  </section>;
 }

@@ -2561,6 +2561,13 @@ test("browser: upload PDF, draw signature and download a readable receipt", asyn
 
 
 test("home: navigate campaign on touch and desktop", async () => {
+  const data = {title:"Arte",mime:"image/png",base64:"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="};
+  const path = "/admin/portfolio?slot=";
+  assert.equal((await request(path+"1",{method:"POST",data})).status,401);
+  for (const slot of [1,2]) {
+    const result = await request(path+slot,{method:"POST",cookie:adminCookie,data:{...data,title:"Arte "+slot}});
+    assert.equal(result.status,200);
+  }
   const { chromium } = await import("@playwright/test");
   const browser = await chromium.launch({ headless: true });
   try {

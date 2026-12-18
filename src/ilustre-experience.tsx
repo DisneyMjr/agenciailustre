@@ -111,7 +111,7 @@ export function IlustreExperience() {
           scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: 0.6 },
         });
         gsap.to(".ix-stage", {
-          yPercent: 18, ease: "none",
+          yPercent: 8, ease: "none",
           scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: 0.6 },
         });
       }, root);
@@ -168,11 +168,10 @@ export function IlustreExperience() {
       <div className="ix-inner">
         <p className="ix-kicker">Agência Ilustre · Nova Serrana, MG</p>
         <h1 id="ix-title" aria-label="Agência Ilustre. Marketing que ganha forma.">
-          <span className="ix-title-line"><span>Marketing</span></span>
-          <span className="ix-title-line"><span>que ganha <em>forma.</em></span></span>
+          <span className="ix-title-line"><span>Ilustre</span></span>
         </h1>
         <div className="ix-intro">
-          <p>Gestão de marketing, design e publicidade para empresas.</p>
+          <p>Marketing que ganha forma.</p>
           <a href="#contato">Vamos conversar <ArrowUpRight size={19} /></a>
         </div>
         <div className="ix-bottom">

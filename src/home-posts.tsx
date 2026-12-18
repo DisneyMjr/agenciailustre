@@ -14,7 +14,7 @@ export function HomePosts() {
     fetch("/api/portfolio?home=1", {signal: controller.signal})
       .then(r => r.ok ? r.json() : null)
       .then(data => setPosts(data.portfolio.filter((p: PortfolioEntry) =>
-        p.published && p.featured && p.image_url).slice(0, 6)))
+        p.published && p.featured && p.image_url).slice(0, 9)))
       .catch(() => {});
     return () => controller.abort();
   }, []);
@@ -32,7 +32,7 @@ export function HomePosts() {
     if (!visible || paused || count < 2) return;
     const timer = setInterval(() => {
       if (!document.hidden) setStep(n => n + 1);
-    }, 3700);
+    }, 2900);
     return () => clearInterval(timer);
   }, [visible, paused, count]);
   if (!count) return null;
@@ -42,7 +42,7 @@ export function HomePosts() {
     setPaused(true);
     setStep(n => n + delta);
   }
-  return <div ref={host} className="ix-posts" role="region" aria-label="Posts de clientes"
+  return <div ref={host} className="ix-posts" role="region" aria-label="Artes da Ilustre"
     onKeyDown={e => {
       if (e.key === "ArrowLeft") move(-1);
       if (e.key === "ArrowRight") move(1);
@@ -55,7 +55,7 @@ export function HomePosts() {
           move(Math.sign(start.current - e.clientX));
         start.current = null;
       }}>
-      <div className="ix-ring" style={{transform: "rotateY(" + (-360 * step / count) + "deg)"}}>
+      <div className="ix-ring" data-step={step} style={{transform: "rotateY(" + (-360 * step / count) + "deg)"}}>
         {posts.map((item, i) => <img key={item.id} src={item.image_url!} alt="" draggable={false}
           onError={() => setPosts(list => list.filter(row => row.id !== item.id))}
           style={{transform: "rotateY(" + (360 * i / count) + "deg) translateZ(" +
