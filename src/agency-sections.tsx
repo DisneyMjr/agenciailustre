@@ -36,6 +36,7 @@ const services = [
     intro: "Antes de aparecer, saber por quê.",
     text: "Clareza para escolher o caminho. Diagnóstico, posicionamento e planejamento de comunicação conectados ao momento da sua empresa.",
     tags: ["Posicionamento", "Planejamento", "Voz da marca"],
+    links: [["gestao-de-marketing", "Gestão de marketing"], ["marketing-industria-calcados", "Marketing para indústrias de calçados"], ["marketing-comercio-local", "Marketing para comércio local"]],
   },
   {
     n: "02",
@@ -44,6 +45,7 @@ const services = [
     intro: "Uma presença que é só sua.",
     text: "Uma linguagem visual para traduzir a essência da marca em identidades, sistemas gráficos e materiais que conversam entre si.",
     tags: ["Identidade visual", "Direção de arte", "Design"],
+    links: [["branding", "Branding e design"]],
   },
   {
     n: "03",
@@ -52,6 +54,7 @@ const services = [
     intro: "Sua marca na conversa certa.",
     text: "Conteúdo, campanhas e planejamento editorial para aproximar sua marca das pessoas com consistência e personalidade.",
     tags: ["Redes sociais", "Conteúdo", "Campanhas"],
+    links: [["publicidade", "Publicidade e campanhas"], ["redes-sociais", "Gestão de redes sociais"], ["audiovisual", "Produção audiovisual"]],
   },
   {
     n: "04",
@@ -60,6 +63,7 @@ const services = [
     intro: "Da primeira visita à conexão.",
     text: "Sites e interfaces que apresentam sua empresa com clareza e facilitam o próximo passo do seu público.",
     tags: ["Sites", "Interfaces", "Experiência"],
+    links: [["trafego-pago", "Gestão de tráfego pago"]],
   },
 ];
 export function AgencyServices() {
@@ -100,6 +104,11 @@ export function AgencyServices() {
                       <span key={tag}>{tag}</span>
                     ))}
                   </div>
+                  {item.links.map(([slug, label]) => (
+                    <a href={`/servicos/${slug}.html`} key={slug}>
+                      {label} <ArrowUpRight size={17} aria-hidden="true" />
+                    </a>
+                  ))}
                   <a href="#contato">
                     Conversar sobre esta frente <ArrowUpRight size={17} />
                   </a>
