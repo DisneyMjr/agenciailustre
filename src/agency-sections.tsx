@@ -105,7 +105,7 @@ export function AgencyServices() {
                     ))}
                   </div>
                   {item.links.map(([slug, label]) => (
-                    <a href={`/servicos/${slug}.html`} key={slug}>
+                    <a href={`/servicos/${slug}`} key={slug}>
                       {label} <ArrowUpRight size={17} aria-hidden="true" />
                     </a>
                   ))}
