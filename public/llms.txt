@@ -9,12 +9,12 @@ O extraordinário nasce da criatividade. A Ilustre oferece serviços em portugu�
 - [Site oficial](https://agenciailustre.com.br/): apresentação da agência e acesso às principais seções.
 - [A agência](https://agenciailustre.com.br/#sobre): estratégia criativa para marcas que querem ir além.
 - [Serviços](https://agenciailustre.com.br/#servicos): visão geral das seis áreas de atuação.
-- [Gestão de marketing](https://agenciailustre.com.br/#gestao-de-marketing): diagnóstico, planejamento, prioridades, canais, calendário e indicadores.
-- [Publicidade e campanhas](https://agenciailustre.com.br/#publicidade): criação e veiculação de campanhas para lançamentos, ações comerciais e presença institucional, dentro e fora do digital.
-- [Branding e design](https://agenciailustre.com.br/#branding): posicionamento, identidade visual e materiais de comunicação.
-- [Gestão de tráfego pago](https://agenciailustre.com.br/#trafego-pago): planejamento, configuração e acompanhamento de mídia paga, com revisão de criativos, públicos e orçamento.
-- [Gestão de redes sociais](https://agenciailustre.com.br/#redes-sociais): linha editorial, calendário e produção de conteúdo.
-- [Produção audiovisual](https://agenciailustre.com.br/#audiovisual): roteiro, fotografia, captação e edição de vídeos institucionais, campanhas e conteúdo.
+- [Gestão de marketing](https://agenciailustre.com.br/servicos/gestao-de-marketing.html): diagnóstico, planejamento, prioridades, canais, calendário e indicadores.
+- [Publicidade e campanhas](https://agenciailustre.com.br/servicos/publicidade.html): criação e veiculação de campanhas para lançamentos, ações comerciais e presença institucional, dentro e fora do digital.
+- [Branding e design](https://agenciailustre.com.br/servicos/branding.html): posicionamento, identidade visual e materiais de comunicação.
+- [Gestão de tráfego pago](https://agenciailustre.com.br/servicos/trafego-pago.html): planejamento, configuração e acompanhamento de mídia paga, com revisão de criativos, públicos e orçamento.
+- [Gestão de redes sociais](https://agenciailustre.com.br/servicos/redes-sociais.html): linha editorial, calendário e produção de conteúdo.
+- [Produção audiovisual](https://agenciailustre.com.br/servicos/audiovisual.html): roteiro, fotografia, captação e edição de vídeos institucionais, campanhas e conteúdo.
 
 ## Portfólio e metodologia
 
@@ -33,3 +33,8 @@ O extraordinário nasce da criatividade. A Ilustre oferece serviços em portugu�
 - [Política de Privacidade](https://agenciailustre.com.br/privacidade): tratamento dos dados de contato, sessão do portal, integração com Google Drive e solicitações de acesso, correção ou exclusão de dados.
 
 A área do cliente é de acesso autenticado e não integra o conteúdo público destinado à indexação. Não presumir acesso a projetos privados, dados de clientes ou informações administrativas. Consultar o site oficial para confirmar informações comerciais atualizadas.
+
+## Soluções por segmento
+
+- [Marketing para indústrias de calçados](https://agenciailustre.com.br/servicos/marketing-industria-calcados.html)
+- [Marketing para comércio local](https://agenciailustre.com.br/servicos/marketing-comercio-local.html)
