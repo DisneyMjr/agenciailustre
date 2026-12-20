@@ -35,6 +35,7 @@ export function AgencyServices() {
           <p className="il-kicker">Serviços</p>
           <h2 id="il-services-title" data-il-reveal>O que a Ilustre <em>faz.</em></h2>
           <p>Da estratégia à publicação, cada frente resolve uma parte do mesmo trabalho.</p>
+          <p><a href="/servicos/marketing-industria-calcados.html">Marketing para indústrias de calçados</a><br /><a href="/servicos/marketing-comercio-local.html">Marketing para comércio local</a></p>
         </div>
         <div className="il-service-grid">
           {services.map((item) => (
@@ -45,6 +46,7 @@ export function AgencyServices() {
               </summary>
               <div className="il-service-detail">
                 <p>{item.text}</p>
+                <a className="il-text-link" href={`/servicos/${item.id}.html`}>Conhecer serviço <ArrowUpRight size={16} aria-hidden="true" /></a>
                 <a className="il-text-link" href="#contato">Pedir orçamento <ArrowUpRight size={16} aria-hidden="true" /></a>
               </div>
             </details>
